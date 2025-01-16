@@ -1,71 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using Autodesk.Revit.Attributes;
+
 using Autodesk.Revit.DB;
 
 namespace DOOR_TYPE_CREATOR
 {
-    internal class Door: IFamily
+    public class SuperDoor
     {
-
+        #region Private Field
         private Document doc;
-        private BuiltInCategory _BuiltInCategory = BuiltInCategory.OST_Doors;
-
-        [Category("1) Семейство")]
-        [DisplayName("Имя семейства")]
-        [Description("Имя семейства")]
-        [ReadOnly(true)]
-        public string Family_Name { get; set; }
-        [Category("1) Семейство")]
-        [DisplayName("Имя типа")]
-        [Description("Имя типа")]
-        [ReadOnly(true)]
-        public string TypeName { get; set; }
-
-        [Category("2) Текст")]
-        [DisplayName("ADSK_Наименоваание")]
-        [Description("ADSK_Наименоваание")]
-        [ReadOnly(true)]
-        public string Name { get; set; }
-        [Category("2) Текст")]
-        [DisplayName("ADSK_Обозначение")]
-        [Description("ГОСТ, ТУ, СТО и др.")]
-        public string TechnicalStandart
-        { get 
-            {
-                string standart = _doorTypeTechnicalStandartDict[_doorType];
-                if (FireResistance != FireResistance.none)
-                    standart = "ГОСТ Р 57327-2016";
-                else return standart;
-
-                if (_doorType == DoorType.ALUMINIUM ||
-                FireResistance.ToString().Contains("W") )
-                standart = "Индивидуальное изготовление";
-                return standart; 
-            } 
-        }
-        [Category("2) Текст")]
-        [DisplayName("Описание")]
-        [Description("Описание")]
-        [ReadOnly(true)]
-        public string Definition { get; set; }
-
-        [Category("3) Основные параметры")]
-        [DisplayName("Тип двери")]
-        [Description("Материал двери влияет на его противопожарные свойства, на конструктивные решения и др.")]
-        public string DoorTypeName
-        {
-            get { return _doorTypeNameDict[_doorType]; 
-            }
-            private set;
-        }
-        private DoorType _doorType;
-        internal DoorType DoorType
-        {
-            get { return _doorType; }
-            set { _doorType = value; ReCalcSize(); }
-        }
 
         private static Dictionary<DoorType, int> _frameLengthSizeDict = new Dictionary<DoorType, int>
         {
@@ -90,11 +34,78 @@ namespace DOOR_TYPE_CREATOR
         };
 
 
+        #endregion
+
+        #region Public Field
+
+        public Family Family;
+        public BuiltInCategory _BuiltInCategory = BuiltInCategory.OST_Doors;
+
+        [Category("1) Семейство")]
+        [DisplayName("Имя семейства")]
+        [Description("Имя семейства")]
+        [ReadOnly(false)]
+        public string Family_Name { get; set; }
+
+        [Category("1) Семейство")]
+        [DisplayName("Имя типа")]
+        [Description("Имя типа")]
+        [ReadOnly(false)]
+        public string TypeName { get; set; }
+
+        [Category("2) Текст")]
+        [DisplayName("ADSK_Наименоваание")]
+        [Description("ADSK_Наименоваание")]
+        [ReadOnly(false)]
+        public string Name { get; set; }
+
+        [Category("2) Текст")]
+        [DisplayName("ADSK_Обозначение")]
+        [Description("ГОСТ, ТУ, СТО и др.")]
+        public string TechnicalStandart
+        { get 
+            {
+                string standart = _doorTypeTechnicalStandartDict[_doorType];
+                if (FireResistance != FireResistance.none)
+                    standart = "ГОСТ Р 57327-2016";
+                else return standart;
+
+                if (_doorType == DoorType.ALUMINIUM ||
+                FireResistance.ToString().Contains("W") )
+                standart = "Индивидуальное изготовление";
+                return standart; 
+            } 
+        }
+
+        [Category("2) Текст")]
+        [DisplayName("Описание")]
+        [Description("Описание")]
+        [ReadOnly(false)]
+        public string Definition { get; set; }
+                
+        public string DoorTypeName
+        {
+            get { return _doorTypeNameDict[_doorType]; 
+            }
+            private set;
+        }
+        private DoorType _doorType;
+        [Category("3) Основные параметры")]
+        [DisplayName("Тип двери")]
+        [Description("Материал двери влияет на его противопожарные свойства, на конструктивные решения и др.")]
+        public DoorType DoorType
+        {
+            get { return _doorType; }
+            set { _doorType = value; ReCalcSize(); }
+        }
+
+        
         //SIZE
         [Category("4) Основные размеры")]
         [DisplayName("Общая длина проема")]
         [Description("Суммарная длина полотен, толщин рам и монтажных зазоров")]
         public int DoorLength { get; private set; }
+
         [Category("4) Основные размеры")]
         [DisplayName("Общая высота проема")]
         [Description("Суммарная высота полотен, фрамуги, толщин рам и монтажных зазоров")]
@@ -103,13 +114,14 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дверные полотна и фрамуга")]
         [DisplayName("Левое полотно")]
         [Description("Тип левого полотна")]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [TypeConverter(typeof(DoorLeaveConverter))]
         public DoorLeave doorLeave1 { get; set; } = new DoorLeave();
+
         [Category("5) Дверные полотна и фрамуга")]
         [DisplayName("Правое полотно")]
         [Description("Тип правого полотна")]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [TypeConverter(typeof(DoorLeaveConverter))]
         public DoorLeave doorLeave2 { get; set; } = new DoorLeave();
 
@@ -121,13 +133,14 @@ namespace DOOR_TYPE_CREATOR
         [Category("6) Дополнительные данные")]
         [DisplayName("Полотно_Левое")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool DoorOpensToLeft { get; set; } = true;
+
         [Category("6) Дополнительные данные")]
         [DisplayName("Порог")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool Doorsill { get; set; } = false;
 
@@ -135,10 +148,12 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
         public int DoorFrameLength { get; private set; }
+
         [Category("6) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
         [Description("Ширина вертикального монтажного зазора")]
         public int InstalGapLength { get; private set; }
+
         [Category("6) Дополнительные размеры")]
         [DisplayName("Высота монтажного зазора")]
         [Description("Ширина горизонтального монтажного зазора")]
@@ -148,6 +163,7 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("ADSK_Предел огнестойкости")]
         [Description("ГОСТ, ТУ, СТО и др.")]
         public FireResistance FireResistance { get; private set; }
+        #endregion
 
         //--------------------- public methods (this) --------------------- 
 
@@ -164,6 +180,11 @@ namespace DOOR_TYPE_CREATOR
         public BuiltInCategory GetBuiltInCategory()
         {
             return _BuiltInCategory;
+        }
+
+        public Family getFamily()
+        {
+            return Family;
         }
 
         public string GetFamilyName()
@@ -224,7 +245,28 @@ namespace DOOR_TYPE_CREATOR
 
         //--------------------- public methods (Size) --------------------- 
 
-
+        public IDoor GetSpecificDoor()
+        {
+            switch (_doorType)
+            {
+                case DoorType.STEEL:
+                    {
+                        SteelDoor door = new SteelDoor();
+                        //заполнение полей
+                        return door;
+                    }
+                case DoorType.WOOD:
+                    {
+                        SteelDoor door = new SteelDoor();
+                        //заполнение полей
+                        return door;
+                    }
+                default:
+                    {
+                        return null;
+                    }
+            }
+        }
 
         //--------------------- private methods (Size) --------------------- 
         private void ReCalcSize() 
@@ -252,6 +294,6 @@ namespace DOOR_TYPE_CREATOR
             DoorLength = 2 * DoorFrameLength + doorLeave1.Length + doorLeave2.Length + 2 * InstalGapLength;
             DoorHight = doorLeave1.Hight + DoorFrameLength + transom + InstalGapHight;
         }
-
+        
     }
 }

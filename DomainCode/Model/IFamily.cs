@@ -3,9 +3,11 @@ using Autodesk.Revit.DB;
 
 namespace DOOR_TYPE_CREATOR
 {
-    internal interface IFamily
+    public interface IFamily
     {
         Document GetDocument();
+
+        Family getFamily();
 
         void SetDocument(Document doc);
 

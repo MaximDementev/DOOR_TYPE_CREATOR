@@ -53,6 +53,7 @@
             this.DoorOpensToLeft_checkBox = new System.Windows.Forms.CheckBox();
             this.Door_propertyGrid = new System.Windows.Forms.PropertyGrid();
             this.FireResistance_label = new System.Windows.Forms.Label();
+            this.NewType_button = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // DoorType_comboBox
@@ -75,7 +76,7 @@
             // oneDoorLeave_radioButton
             // 
             this.oneDoorLeave_radioButton.AutoSize = true;
-            this.oneDoorLeave_radioButton.Location = new System.Drawing.Point(30, 127);
+            this.oneDoorLeave_radioButton.Location = new System.Drawing.Point(25, 193);
             this.oneDoorLeave_radioButton.Name = "oneDoorLeave_radioButton";
             this.oneDoorLeave_radioButton.Size = new System.Drawing.Size(93, 17);
             this.oneDoorLeave_radioButton.TabIndex = 2;
@@ -86,7 +87,7 @@
             // twoDoorLeave_radioButton
             // 
             this.twoDoorLeave_radioButton.AutoSize = true;
-            this.twoDoorLeave_radioButton.Location = new System.Drawing.Point(30, 150);
+            this.twoDoorLeave_radioButton.Location = new System.Drawing.Point(25, 216);
             this.twoDoorLeave_radioButton.Name = "twoDoorLeave_radioButton";
             this.twoDoorLeave_radioButton.Size = new System.Drawing.Size(87, 17);
             this.twoDoorLeave_radioButton.TabIndex = 3;
@@ -96,21 +97,21 @@
             // 
             // FirstDoorLeave_textBox
             // 
-            this.FirstDoorLeave_textBox.Location = new System.Drawing.Point(32, 201);
+            this.FirstDoorLeave_textBox.Location = new System.Drawing.Point(27, 267);
             this.FirstDoorLeave_textBox.Name = "FirstDoorLeave_textBox";
             this.FirstDoorLeave_textBox.Size = new System.Drawing.Size(100, 20);
             this.FirstDoorLeave_textBox.TabIndex = 4;
             // 
             // SecondDoorLeave_textBox
             // 
-            this.SecondDoorLeave_textBox.Location = new System.Drawing.Point(157, 201);
+            this.SecondDoorLeave_textBox.Location = new System.Drawing.Point(152, 267);
             this.SecondDoorLeave_textBox.Name = "SecondDoorLeave_textBox";
             this.SecondDoorLeave_textBox.Size = new System.Drawing.Size(100, 20);
             this.SecondDoorLeave_textBox.TabIndex = 5;
             // 
             // DoorLeavesSum_textBox
             // 
-            this.DoorLeavesSum_textBox.Location = new System.Drawing.Point(282, 201);
+            this.DoorLeavesSum_textBox.Location = new System.Drawing.Point(277, 267);
             this.DoorLeavesSum_textBox.Name = "DoorLeavesSum_textBox";
             this.DoorLeavesSum_textBox.Size = new System.Drawing.Size(100, 20);
             this.DoorLeavesSum_textBox.TabIndex = 6;
@@ -118,7 +119,7 @@
             // plus_label
             // 
             this.plus_label.AutoSize = true;
-            this.plus_label.Location = new System.Drawing.Point(138, 204);
+            this.plus_label.Location = new System.Drawing.Point(133, 270);
             this.plus_label.Name = "plus_label";
             this.plus_label.Size = new System.Drawing.Size(13, 13);
             this.plus_label.TabIndex = 7;
@@ -127,7 +128,7 @@
             // equals_label
             // 
             this.equals_label.AutoSize = true;
-            this.equals_label.Location = new System.Drawing.Point(263, 204);
+            this.equals_label.Location = new System.Drawing.Point(258, 270);
             this.equals_label.Name = "equals_label";
             this.equals_label.Size = new System.Drawing.Size(13, 13);
             this.equals_label.TabIndex = 8;
@@ -136,7 +137,7 @@
             // LeftDoorLeave_label
             // 
             this.LeftDoorLeave_label.AutoSize = true;
-            this.LeftDoorLeave_label.Location = new System.Drawing.Point(40, 185);
+            this.LeftDoorLeave_label.Location = new System.Drawing.Point(35, 251);
             this.LeftDoorLeave_label.Name = "LeftDoorLeave_label";
             this.LeftDoorLeave_label.Size = new System.Drawing.Size(83, 13);
             this.LeftDoorLeave_label.TabIndex = 9;
@@ -145,7 +146,7 @@
             // RightDoorLeave_label
             // 
             this.RightDoorLeave_label.AutoSize = true;
-            this.RightDoorLeave_label.Location = new System.Drawing.Point(161, 185);
+            this.RightDoorLeave_label.Location = new System.Drawing.Point(156, 251);
             this.RightDoorLeave_label.Name = "RightDoorLeave_label";
             this.RightDoorLeave_label.Size = new System.Drawing.Size(89, 13);
             this.RightDoorLeave_label.TabIndex = 10;
@@ -154,7 +155,7 @@
             // DoorLeavesSum_label
             // 
             this.DoorLeavesSum_label.AutoSize = true;
-            this.DoorLeavesSum_label.Location = new System.Drawing.Point(311, 185);
+            this.DoorLeavesSum_label.Location = new System.Drawing.Point(306, 251);
             this.DoorLeavesSum_label.Name = "DoorLeavesSum_label";
             this.DoorLeavesSum_label.Size = new System.Drawing.Size(41, 13);
             this.DoorLeavesSum_label.TabIndex = 11;
@@ -162,7 +163,7 @@
             // 
             // DoorLeaveHight_textBox
             // 
-            this.DoorLeaveHight_textBox.Location = new System.Drawing.Point(30, 252);
+            this.DoorLeaveHight_textBox.Location = new System.Drawing.Point(25, 318);
             this.DoorLeaveHight_textBox.Name = "DoorLeaveHight_textBox";
             this.DoorLeaveHight_textBox.Size = new System.Drawing.Size(100, 20);
             this.DoorLeaveHight_textBox.TabIndex = 12;
@@ -170,7 +171,7 @@
             // DoorLeaveHight_label
             // 
             this.DoorLeaveHight_label.AutoSize = true;
-            this.DoorLeaveHight_label.Location = new System.Drawing.Point(34, 236);
+            this.DoorLeaveHight_label.Location = new System.Drawing.Point(29, 302);
             this.DoorLeaveHight_label.Name = "DoorLeaveHight_label";
             this.DoorLeaveHight_label.Size = new System.Drawing.Size(89, 13);
             this.DoorLeaveHight_label.TabIndex = 13;
@@ -178,7 +179,7 @@
             // 
             // DoorTransom_textBox
             // 
-            this.DoorTransom_textBox.Location = new System.Drawing.Point(157, 252);
+            this.DoorTransom_textBox.Location = new System.Drawing.Point(152, 318);
             this.DoorTransom_textBox.Name = "DoorTransom_textBox";
             this.DoorTransom_textBox.Size = new System.Drawing.Size(100, 20);
             this.DoorTransom_textBox.TabIndex = 14;
@@ -186,7 +187,7 @@
             // DoorTransom_label
             // 
             this.DoorTransom_label.AutoSize = true;
-            this.DoorTransom_label.Location = new System.Drawing.Point(163, 236);
+            this.DoorTransom_label.Location = new System.Drawing.Point(158, 302);
             this.DoorTransom_label.Name = "DoorTransom_label";
             this.DoorTransom_label.Size = new System.Drawing.Size(92, 13);
             this.DoorTransom_label.TabIndex = 13;
@@ -195,7 +196,7 @@
             // Doorsill_checkBox
             // 
             this.Doorsill_checkBox.AutoSize = true;
-            this.Doorsill_checkBox.Location = new System.Drawing.Point(155, 151);
+            this.Doorsill_checkBox.Location = new System.Drawing.Point(150, 217);
             this.Doorsill_checkBox.Name = "Doorsill_checkBox";
             this.Doorsill_checkBox.Size = new System.Drawing.Size(57, 17);
             this.Doorsill_checkBox.TabIndex = 16;
@@ -205,7 +206,7 @@
             // DoorSubType_comboBox
             // 
             this.DoorSubType_comboBox.FormattingEnabled = true;
-            this.DoorSubType_comboBox.Location = new System.Drawing.Point(31, 78);
+            this.DoorSubType_comboBox.Location = new System.Drawing.Point(26, 144);
             this.DoorSubType_comboBox.Name = "DoorSubType_comboBox";
             this.DoorSubType_comboBox.Size = new System.Drawing.Size(350, 21);
             this.DoorSubType_comboBox.TabIndex = 17;
@@ -213,7 +214,7 @@
             // DoorSubType_label
             // 
             this.DoorSubType_label.AutoSize = true;
-            this.DoorSubType_label.Location = new System.Drawing.Point(42, 62);
+            this.DoorSubType_label.Location = new System.Drawing.Point(37, 128);
             this.DoorSubType_label.Name = "DoorSubType_label";
             this.DoorSubType_label.Size = new System.Drawing.Size(59, 13);
             this.DoorSubType_label.TabIndex = 18;
@@ -241,7 +242,7 @@
             // FireResistanseType_comboBox
             // 
             this.FireResistanseType_comboBox.FormattingEnabled = true;
-            this.FireResistanseType_comboBox.Location = new System.Drawing.Point(167, 33);
+            this.FireResistanseType_comboBox.Location = new System.Drawing.Point(27, 378);
             this.FireResistanseType_comboBox.Name = "FireResistanseType_comboBox";
             this.FireResistanseType_comboBox.Size = new System.Drawing.Size(136, 21);
             this.FireResistanseType_comboBox.TabIndex = 21;
@@ -249,7 +250,7 @@
             // DoorOpensToLeft_checkBox
             // 
             this.DoorOpensToLeft_checkBox.AutoSize = true;
-            this.DoorOpensToLeft_checkBox.Location = new System.Drawing.Point(155, 128);
+            this.DoorOpensToLeft_checkBox.Location = new System.Drawing.Point(150, 194);
             this.DoorOpensToLeft_checkBox.Name = "DoorOpensToLeft_checkBox";
             this.DoorOpensToLeft_checkBox.Size = new System.Drawing.Size(102, 17);
             this.DoorOpensToLeft_checkBox.TabIndex = 22;
@@ -269,11 +270,21 @@
             // FireResistance_label
             // 
             this.FireResistance_label.AutoSize = true;
-            this.FireResistance_label.Location = new System.Drawing.Point(179, 17);
+            this.FireResistance_label.Location = new System.Drawing.Point(39, 362);
             this.FireResistance_label.Name = "FireResistance_label";
             this.FireResistance_label.Size = new System.Drawing.Size(123, 13);
             this.FireResistance_label.TabIndex = 24;
             this.FireResistance_label.Text = "Предел огнестойкости";
+            // 
+            // NewType_button
+            // 
+            this.NewType_button.Location = new System.Drawing.Point(26, 618);
+            this.NewType_button.Name = "NewType_button";
+            this.NewType_button.Size = new System.Drawing.Size(123, 31);
+            this.NewType_button.TabIndex = 25;
+            this.NewType_button.Text = "Создать новый тип";
+            this.NewType_button.UseVisualStyleBackColor = true;
+            this.NewType_button.Click += new System.EventHandler(this.NewSymbol_button_Click);
             // 
             // NewDoorTypeForm
             // 
@@ -281,6 +292,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(984, 661);
+            this.Controls.Add(this.NewType_button);
             this.Controls.Add(this.FireResistance_label);
             this.Controls.Add(this.Door_propertyGrid);
             this.Controls.Add(this.DoorOpensToLeft_checkBox);
@@ -342,5 +354,6 @@
         private System.Windows.Forms.CheckBox DoorOpensToLeft_checkBox;
         private System.Windows.Forms.PropertyGrid Door_propertyGrid;
         private System.Windows.Forms.Label FireResistance_label;
+        private System.Windows.Forms.Button NewType_button;
     }
 }

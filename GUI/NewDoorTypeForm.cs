@@ -2,46 +2,43 @@
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+
 using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
 
 namespace DOOR_TYPE_CREATOR
 {
+
     public partial class NewDoorTypeForm : System.Windows.Forms.Form
     {
-        private static Door door;
 
-        #region Singletone
-        public static NewDoorTypeForm Instance { get; private set; } = new NewDoorTypeForm();
-        private NewDoorTypeForm()
+        #region Private Fields
+        private Family _specificFamily;
+        private IDoor _specificDoor = new SteelDoor();
+
+        private NewSymbolCommand_EventHandler _newSymbolCommand_EventHandler;
+        private Document _doc;
+        private static string _familyName = "ADSK_Дверь_ПроемПрямоугольный";
+        #endregion
+
+        #region Constructor
+        public NewDoorTypeForm (Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler)
         {
+            _doc = doc;
+            _newSymbolCommand_EventHandler = newSymbolCommand_eventHandler;
+            FindSpecificFamily();
+
             InitializeComponent();
             InitComboBoxes();
 
-            door = new Door();
-            Door_propertyGrid.SelectedObject = door;
+            Door_propertyGrid.SelectedObject = _specificDoor;
             Door_propertyGrid.Refresh();
 
-            DoorType_comboBox.SelectedIndexChanged += DoorType_comboBox_changed;
-            DoorSubType_comboBox.SelectedIndexChanged += justUpdateDataAndGrid;
-            FireResistanseType_comboBox.SelectedIndexChanged += justUpdateDataAndGrid;
-
-            oneDoorLeave_radioButton.CheckedChanged += oneDoorLeave_radioButton_changed;
-            DoorOpensToLeft_checkBox.CheckedChanged += justUpdateDataAndGrid;
-            Doorsill_checkBox.CheckedChanged += justUpdateDataAndGrid;
-
-            FirstDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            SecondDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            DoorLeaveHight_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            DoorTransom_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-
-            Rounding_comboBox.TextChanged += RoundingCheck;
+            InitEvents();
 
             UpdateDoorFields();
             UpdatePropertyGrid();
         }
-        #endregion
-
         private void InitComboBoxes()
         {
             DoorType_comboBox.DataSource = Enum.GetValues(typeof(DoorType));
@@ -68,6 +65,38 @@ namespace DOOR_TYPE_CREATOR
             Rounding_comboBox.Text = "5";
         }
 
+        private void FindSpecificFamily()
+        {
+            Family family = new FilteredElementCollector(_doc)
+                .OfClass(typeof(Family))
+                .OfCategory(BuiltInCategory.OST_Doors)
+                .Cast<Family>()
+                .First(it => it.Name == _familyName);
+
+            if (family == null) { throw new Exception($"Не найдено семейство {_familyName}"); }
+
+            _specificFamily = family;
+        }
+        private void InitEvents()
+        {
+            DoorType_comboBox.SelectedIndexChanged += DoorType_comboBox_changed;
+            DoorSubType_comboBox.SelectedIndexChanged += justUpdateDataAndGrid;
+            FireResistanseType_comboBox.SelectedIndexChanged += justUpdateDataAndGrid;
+
+            oneDoorLeave_radioButton.CheckedChanged += oneDoorLeave_radioButton_changed;
+            DoorOpensToLeft_checkBox.CheckedChanged += justUpdateDataAndGrid;
+            Doorsill_checkBox.CheckedChanged += justUpdateDataAndGrid;
+
+            FirstDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
+            SecondDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
+            DoorLeaveHight_textBox.TextChanged += DoorLeaveTransomSizes_changed;
+            DoorTransom_textBox.TextChanged += DoorLeaveTransomSizes_changed;
+
+            Rounding_comboBox.TextChanged += RoundingCheck;
+        }
+        #endregion
+
+
         private static string GetEnumDescription(Enum value)
         {
             var fieldInfo = value.GetType().GetField(value.ToString());
@@ -79,35 +108,6 @@ namespace DOOR_TYPE_CREATOR
 
         //--------------------- buttons --------------------- 
 
-        //перенести в другой класс. транзакцию возможно тоже
-        private void MakeNewDoorType()
-        {
-            IFamilyService _doorServise = new FamilyServise();
-
-            string familyName = "ADSK_Дверь_ПроемПрямоугольный";
-
-            Door door = new Door();
-            door.SetFamilyName(familyName);
-            door.SetDocument(DOOR_TYPE_CREATOR.doc);
-
-            using (Transaction trans = new Transaction(DOOR_TYPE_CREATOR.doc, $"Создание нового типа в семействе"))
-            {
-                trans.Start();
-
-                try
-                {
-                    _doorServise.MakeNewType(door);
-                    _doorServise.SetParametersValues(door);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка: " + ex.Message);
-                }
-
-                trans.Commit();
-            }
-
-        }
 
         //--------------------- eventsMethods --------------------- 
 
@@ -154,8 +154,8 @@ namespace DOOR_TYPE_CREATOR
             ReCalcDoorSizes();
         }
 
-        //--------------------- private eventsMethods --------------------- 
 
+        // private eventsMethods
 
         private void DoorLeavesNumberRefresh()
         {
@@ -180,7 +180,7 @@ namespace DOOR_TYPE_CREATOR
                 DoorOpensToLeft_checkBox.Visible = false;
             }
         }
-        
+
         private async void ReCalcDoorSizes()
         {
             await Task.Delay(1000);
@@ -207,7 +207,7 @@ namespace DOOR_TYPE_CREATOR
                 FireResistanseType_comboBox.Visible = false;
                 FireResistanseType_comboBox.Text = FireResistance.none.ToString();
             }
-            else 
+            else
             {
                 FireResistance_label.Visible = true;
                 FireResistanseType_comboBox.Visible = true;
@@ -245,43 +245,59 @@ namespace DOOR_TYPE_CREATOR
         //--------------------- private methods about Door --------------------- 
 
         private void UpdateDoorFields()
-        {            
-            door.DoorType = (DoorType)Enum.Parse (typeof(DoorType), DoorType_comboBox.Text);
-            door.Definition = DoorSubType_comboBox.Text;
+        {
+            //_superDoor.DoorType = (DoorType)Enum.Parse(typeof(DoorType), DoorType_comboBox.Text);
+            //_superDoor.Definition = DoorSubType_comboBox.Text;
 
-            //Door.DoorType = (DoorType)DoorSubType_comboBox.Text;
 
-            door.doorLeave1.Length = GetValueFromBox(FirstDoorLeave_textBox);
-            door.doorLeave1.Hight = GetValueFromBox(DoorLeaveHight_textBox);
-            door.doorLeave1.DoorLeaveType = DoorSubType.GetDoorLeaveTypeByDefinition(DoorSubType_comboBox.Text);
-            if (twoDoorLeave_radioButton.Checked)
-            {
-                door.doorLeave2.Length = GetValueFromBox(SecondDoorLeave_textBox);
-                door.doorLeave2.Hight = GetValueFromBox(DoorLeaveHight_textBox);
-                door.doorLeave2.DoorLeaveType = DoorSubType.GetDoorLeaveTypeByDefinition(DoorSubType_comboBox.Text);
-            }
-            else 
-            {
-                door.doorLeave2.Length = 0;
-                door.doorLeave2.Hight = 0;
-            }
-            
+            //_superDoor.doorLeave1.Length = GetValueFromBox(FirstDoorLeave_textBox);
+            //_superDoor.doorLeave1.Hight = GetValueFromBox(DoorLeaveHight_textBox);
+            //_superDoor.doorLeave1.DoorLeaveType = DoorSubType.GetDoorLeaveTypeByDefinition(DoorSubType_comboBox.Text);
+            //if (twoDoorLeave_radioButton.Checked)
+            //{
+            //    _superDoor.doorLeave2.Length = GetValueFromBox(SecondDoorLeave_textBox);
+            //    _superDoor.doorLeave2.Hight = GetValueFromBox(DoorLeaveHight_textBox);
+            //    _superDoor.doorLeave2.DoorLeaveType = DoorSubType.GetDoorLeaveTypeByDefinition(DoorSubType_comboBox.Text);
+            //}
+            //else
+            //{
+            //    _superDoor.doorLeave2.Length = 0;
+            //    _superDoor.doorLeave2.Hight = 0;
+            //}
 
-            door.Doorsill = Doorsill_checkBox.Checked;
-            door.SetDoorTransomHight (GetValueFromBox(DoorTransom_textBox));
 
-            if (oneDoorLeave_radioButton.Checked)
-            { door.DoorOpensToLeft = DoorOpensToLeft_checkBox.Checked;}
+            //_superDoor.Doorsill = Doorsill_checkBox.Checked;
+            //_superDoor.SetDoorTransomHight(GetValueFromBox(DoorTransom_textBox));
 
-            door.SetFireResistance ( 
-                (FireResistance)Enum.Parse
-            (typeof(FireResistance), FireResistanseType_comboBox.Text)
-            );
+            //if (oneDoorLeave_radioButton.Checked)
+            //{ _superDoor.DoorOpensToLeft = DoorOpensToLeft_checkBox.Checked; }
+
+            //_superDoor.SetFireResistance(
+            //    (FireResistance)Enum.Parse
+            //(typeof(FireResistance), FireResistanseType_comboBox.Text)
+            //);
         }
-                
+
         private void UpdatePropertyGrid()
         {
             Door_propertyGrid.Refresh();
+        }
+
+        private void NewSymbol_button_Click(object sender, EventArgs e)
+        {
+            //    _specificDoor = _superDoor.GetSpecificDoor();
+            //    NewSymbol();
+            //    SetParamsToSymbol();
+        }
+
+        private void NewSymbol()
+        {
+            _newSymbolCommand_EventHandler?.Raise(_specificDoor);
+        }
+
+        private void SetParamsToSymbol ()
+        {
+            //сделать новый хендлер для заполнения параметров
         }
     }
 }
