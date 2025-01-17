@@ -94,7 +94,6 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
     <EmbeddedResource Include="GUI\NewDoorTypeForm.resx">
       <DependentUpon>NewDoorTypeForm.cs</DependentUpon>
