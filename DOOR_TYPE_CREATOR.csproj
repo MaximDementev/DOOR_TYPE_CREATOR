@@ -69,15 +69,13 @@
   <ItemGroup>
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance.cs" />
     <Compile Include="DomainCode\Model\IDoor.cs" />
-    <Compile Include="DomainCode\Model\IFamily.cs" />
-    <Compile Include="DomainCode\Model\SteelDoor.cs" />
-    <Compile Include="DomainCode\WoodDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\SteelDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\WoodDoor.cs" />
+    <Compile Include="DomainCode\Util\BoolTypeConverter.cs" />
     <Compile Include="FamilyHandler\NewSymbolCommand_EventHandler.cs" />
     <Compile Include="DOOR_TYPE_CREATOR.cs" />
-    <Compile Include="DomainCode\Model\SuperDoor.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\DoorLeave.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\DoorType.cs" />
-    <Compile Include="GUI\BoolTypeConverter.cs" />
     <Compile Include="GUI\NewDoorTypeForm.cs">
       <SubType>Form</SubType>
     </Compile>
