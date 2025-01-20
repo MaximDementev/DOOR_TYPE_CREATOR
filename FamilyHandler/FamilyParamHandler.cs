@@ -9,22 +9,73 @@ namespace DOOR_TYPE_CREATOR
 {
     public static class FamilyParamHandler
     {
-        public static Dictionary<string, string> GetParamsAndValuesForOneLieveDoor(IDoor door)
-        {
 
+        public static Dictionary<string, string> GetParamsNamesAndValuesDict(IDoor door)
+        {
+            Dictionary<string, string> _resultDict; 
+            if (door.DoorLeave2?.Length == 0) _resultDict = ForOneLieveDoor(door);
+            else _resultDict = ForTwoLieveDoor(door);
+
+            return _resultDict;
+        }
+
+        //---------------------------------------------------------------
+
+        private static Dictionary<string, string> ForOneLieveDoor(IDoor door)
+        {
             //набор параметров для однопольной двери
+            Dictionary<string, string> _resultDict = new Dictionary<string, string>
+            {
+                //типы вложенных семейств
+                //{"Полотно_Тип", ### },
+
+                {"Полотно_Левое", door.DoorOpensToLeft.ToString() },
+
+                //размеры полотна
+                {"Полотно_Ширина", door.DoorLeave1.Length.ToString()  },
+            };
+
+            foreach (var item in GeneralParams(door))
+            {
+                _resultDict.Add(item.Key, item.Value);
+            }
+            
+            return _resultDict;
+        }
+
+        private static Dictionary<string, string> ForTwoLieveDoor(IDoor door)
+        {
+            Dictionary<string, string> _resultDict = new Dictionary<string, string>
+            {
+                //типы вложенных семейств
+                //{"Полотно Левое_Тип", ### },
+                //{"Полотно Правое_Тип", ### },
+
+                //размеры полотна
+                {"Полотно Правое_Ширина", door.DoorLeave2.Length.ToString() },
+                {"Полотно Левое_Ширина", door.DoorLeave1.Length.ToString()  },
+
+            };
+            foreach (var item in GeneralParams(door))
+            {
+                _resultDict.Add(item.Key, item.Value);
+            }
+
+            return _resultDict;
+        }
+
+        private static Dictionary<string, string> GeneralParams(IDoor door)
+        {
             Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
                 //{"Фрамуга_Тип", *** },
-                //{"Полотно_Тип", ### },
 
                 //текст
                 {"ADSK_Наименование", door.GetName() },
                 {"ADSK_Обозначение", door.TechnicalStandart },
 
                 {"Порог", door.Doorsill.ToString() },
-                //{"Полтно_Левое", *** },
 
                 //размеры фрамуга
                 {"Фрамуга_Высота", door.TransomHight.ToString() },
@@ -34,7 +85,6 @@ namespace DOOR_TYPE_CREATOR
                 //размеры полотна
                 {"Полотно_Высота", door.DoorLeave1.Hight.ToString() },
                 //{"Полотно_Толщина", **** },
-                {"Полотно_Ширина", door.DoorLeave1.Length.ToString()  },
 
                 //размеры монтажные зазоры
                 {"Монтажный зазор_Сверху", door.InstalGapHight.ToString() },
@@ -48,48 +98,6 @@ namespace DOOR_TYPE_CREATOR
 
                 //огнестойкость
                 {"ADSK_Предел огнестойкости", door.GetFireResistance() }
-            };
-            
-            return _paramsAndValuesDict;
-        }
-
-        public static Dictionary<string, string> GetSymbolParamsAndValues(IDoor door)
-        {
-            //набор параметров для двупольной двери
-            Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
-            {
-                ////типы вложенных семейств
-                //{"Фрамуга_Тип", ### },
-                //{"Полотно Левое_Тип", ### },
-                //{"Полотно Правое_Тип", ### },
-
-                ////текст
-                //{"ADSK_Наименование", Name },
-                //{"ADSK_Обозначение", TechnicalStandart.ToString() },
-
-                //{"Порог", Doorsill.ToString() },
-                ////размеры фрамуга
-                //{"Фрамуга_Высота", TransomHight.ToString() },
-                //{"Фрамуга_Рама_Высота", ***},
-                //{"Фрамуга_Рама_Ширина", ***},
-                ////размеры полотна
-                //{"Полотно_Высота", DoorLeave1.Hight.ToString() },
-                //{"Полотно_Толщина", **** },
-                //{"Полотно Правое_Ширина", DoorLeave2.Length.ToString() },
-                //{"Полотно Левое_Ширина", DoorLeave1.Length.ToString()  },
-
-                ////размеры монтажные зазоры
-                //{"Монтажный зазор_Сверху", InstalGapHight.ToString() },
-                //{"Монтажный зазор_Справа и Слева", InstalGapLength.ToString() },
-
-                //// размеры коробка
-                //{"Коробка_Ширина", DoorFrameLength.ToString() },
-                //{"Коробка_Толщина", **** },
-
-                ////размеры рамы
-
-                ////огнестойкость
-                //{"ADSK_Предел огнестойкости", Name }
             };
 
             return _paramsAndValuesDict;

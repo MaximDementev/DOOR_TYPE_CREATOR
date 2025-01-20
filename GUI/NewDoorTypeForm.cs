@@ -58,6 +58,7 @@ namespace DOOR_TYPE_CREATOR
             DoorType_comboBox.DataSource = Enum.GetValues(typeof(DoorType));
             DoorType_comboBox.SelectedIndex = DoorTypeCmBoxSelectedIndex;
             DoorType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            DoorType_comboBox.SelectedIndex = 0;
 
             DoorType_comboBox.DropDownWidth = 400;
 
@@ -256,7 +257,7 @@ namespace DOOR_TYPE_CREATOR
 
             if (twoDoorLeave_radioButton.Checked)
             {
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(FirstDoorLeave_textBox));
+                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(SecondDoorLeave_textBox));
                 _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Hight(GetValueFromBox(DoorLeaveHight_textBox));
             }
             else

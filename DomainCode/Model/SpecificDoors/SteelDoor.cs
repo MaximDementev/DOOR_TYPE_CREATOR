@@ -104,13 +104,13 @@ namespace DOOR_TYPE_CREATOR
             {
                 _doorLength = value;
             } }
-        private int _doorLength;
+        private int _doorLength = 300;
 
         [Category("4) Основные размеры")]
         [DisplayName("Общая высота проема")]
         [Description("Суммарная высота полотен, фрамуги, толщин рам и монтажных зазоров")]
         [Browsable(true)]
-        public int DoorHight { get; private set; }
+        public int DoorHight { get; private set; } = 300;
 
         [Category("4) Основные размеры")]
         [DisplayName("Длина коробки")]
@@ -127,7 +127,7 @@ namespace DOOR_TYPE_CREATOR
                 _frameLength = value;
             }
         }
-        private int _frameLength;
+        private int _frameLength ;
 
         [Category("4) Основные размеры")]
         [DisplayName("Высота коробки")]
@@ -136,17 +136,25 @@ namespace DOOR_TYPE_CREATOR
         public int FrameHight { get; private set; }
 
         [Browsable(false)]
-        public DoorLeave DoorLeave1 { get; set; } = new DoorLeave();
-                
+        public DoorLeave DoorLeave1 { get; set; } = new DoorLeave
+        {
+            Length = 300,
+            Hight = 300
+        };
+
         [Browsable(false)]
-        public DoorLeave DoorLeave2 { get; set; } = new DoorLeave();
+        public DoorLeave DoorLeave2 { get; set; } = new DoorLeave
+        {
+            Length = 300,
+            Hight = 300
+        };
 
         [Category("4) Основные размеры")]
         [DisplayName("Высота фрамуги")]
         [Description("Высота фрамуги между рамой")]
         [Browsable(true)]
-        public int TransomHight { get; private set; }
-                
+        public int TransomHight { get; private set; } = 300;
+
         [Browsable(false)]
         public bool DoorOpensToLeft { get; set; } = true;
 
@@ -181,12 +189,12 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
         [Description("Ширина вертикального монтажного зазора")]
-        public int InstalGapLength { get; private set; }
+        public int InstalGapLength { get; private set; } = 30;
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Высота монтажного зазора")]
         [Description("Ширина горизонтального монтажного зазора")]
-        public int InstalGapHight { get; private set; }
+        public int InstalGapHight { get; private set; } = 30;
         #endregion
 
         #endregion
@@ -243,14 +251,16 @@ namespace DOOR_TYPE_CREATOR
 
             //-------- размеры ------------------
 
-            //if (DoorLeave1.Length != DoorLeave2.Length)
-            //{
-            //    int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-            //    typeName += $"_{DoorLength}({maxLeaveLength})х{DoorHight}({TransomHight})";
-            //}
-            ////else 
-            //typeName += "_" + DoorLength.ToString();
-            //typeName += "х" + DoorHight.ToString();
+            if (DoorLeave1.Length != DoorLeave2.Length)
+            {
+                int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+                typeName += $"_{_doorLength}";
+                if (DoorLeave2.Length != 0) typeName += $"({ maxLeaveLength})";
+                typeName += $"х{DoorHight}";
+                if (TransomHight != 0) typeName += $"({TransomHight})";
+            }
+            else typeName += "_" + _doorLength.ToString();
+            typeName += "х" + DoorHight.ToString();
 
             //------------ направление открывания -------------
             if (DoorLeave2.Length == 0)

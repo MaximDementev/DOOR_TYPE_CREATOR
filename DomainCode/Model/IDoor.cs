@@ -9,9 +9,11 @@ namespace DOOR_TYPE_CREATOR
 
         #region SIZE
         public int TransomHight { get; }
+        public bool DoorOpensToLeft { get; set; }
         public bool Doorsill { get; set; }
         public int DoorFrameLength { get;  }
         public DoorLeave DoorLeave1 { get; set; }
+        public DoorLeave DoorLeave2 { get; set; }
         public int InstalGapLength { get; }
         public int InstalGapHight { get;}
         #endregion

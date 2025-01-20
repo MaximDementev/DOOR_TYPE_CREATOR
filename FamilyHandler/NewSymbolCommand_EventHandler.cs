@@ -13,7 +13,6 @@ namespace DOOR_TYPE_CREATOR
         private Document doc;
         private IDoor _specificDoor;
         private ExternalEvent _externalEvent;
-        private List<FamilySymbol> _existSymbols = new List<FamilySymbol>();
         private FamilySymbol _existSymbol;
         private FamilySymbol _newType;
         private Dictionary<string, string> _symbolParamsAndValuesDict;
@@ -39,20 +38,22 @@ namespace DOOR_TYPE_CREATOR
         {
             doc = app.ActiveUIDocument.Document;
             _symbolParamsAndValuesDict = FamilyParamHandler
-                .GetSymbolParamsAndValues(_specificDoor);
+                .GetParamsNamesAndValuesDict(_specificDoor);
             _newSymbolName = _specificDoor.GetSymbolName();
+            List<FamilySymbol> existSymbols = new List<FamilySymbol>();
+
 
             try
             {
                 List<ElementId> existSymbolsId = _specificDoor.GetFamily().GetFamilySymbolIds().ToList();                
                 existSymbolsId.ForEach(f => 
                 {
-                    _existSymbols.Add(doc.GetElement(f) as FamilySymbol);
+                    existSymbols.Add(doc.GetElement(f) as FamilySymbol);
                 });
-                _existSymbol = _existSymbols.FirstOrDefault();
+                _existSymbol = existSymbols.FirstOrDefault();
 
                 bool newSymbolNameIsUniq = true;               
-                foreach (FamilySymbol familySymbol in _existSymbols) 
+                foreach (FamilySymbol familySymbol in existSymbols) 
                 { 
                     if (familySymbol.Name == _newSymbolName) 
                     { 
@@ -60,7 +61,8 @@ namespace DOOR_TYPE_CREATOR
                         break; 
                     } 
                 }
-                if (!newSymbolNameIsUniq) throw new Exception($"Тип двери с именем \"{_newSymbolName}\" уже существует");
+                if (!newSymbolNameIsUniq) throw new Exception
+                        ($"Тип двери с именем \"{_newSymbolName}\" уже существует");
 
 
                 using (Transaction transaction = new Transaction(doc))
@@ -126,6 +128,14 @@ namespace DOOR_TYPE_CREATOR
 
                         Value = Value.Trim(chars);
                         parameter.Set(Int32.Parse(Value) / 304.8);
+                        break;
+                    }
+                case "YesNo":
+                    {
+                        if(Value=="False")
+                        parameter.Set(0);
+                        else parameter.Set(1);
+                        
                         break;
                     }
             }
