@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -16,17 +17,38 @@ namespace DOOR_TYPE_CREATOR
 
         #region Public Field
 
+        #region General Field
         [Category("1) Семейство")]
         [DisplayName("Имя семейства")]
         [Description("Имя семейства")]
         [ReadOnly(false)]
         public string Family_Name { get; private set; }
 
+        [Category("1) Семейство")]
+        [DisplayName("Имя типа")]
+        [Description("Имя типа составляется по внутренним правилам организации")]
+        [ReadOnly(false)]
+        public string Symbol_Name
+        {
+            get
+            {
+                return GetSymbolName();
+            }
+            private set;
+        }
+
         [Category("2) Текст")]
         [DisplayName("ADSK_Наименование")]
         [Description("ADSK_Наименование")]
         [ReadOnly(false)]
-        public string Name { get; private set; } = "наименование";
+        public string Name
+        {
+            get
+            {
+                return GetName();
+            }
+            private set;
+        }
 
         [Category("2) Текст")]
         [DisplayName("ADSK_Обозначение")]
@@ -35,10 +57,21 @@ namespace DOOR_TYPE_CREATOR
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
-        [Description("Тип дверного блока")]
-        public WoodDoorPurpose woodDoorPurpose { get; set; }
+        [Description("ДН - дверной блок наружный входной в здание" +
+            "\nДВ - дверной блок внутренний входной в кватиры и в помещения " +
+            "общественных, производственных зданий и cооружений" +
+            "\nДМ - дверной блок межкомнатный" +
+            "\nДС - дверной блок санузлов")]
+        public WoodDoorPurpose WoodDoorPurpose { get; set; }
 
-        //SIZE
+        [Category("3) Основные параметры")]
+        [DisplayName("Дверь остекленная")]
+        [TypeConverter(typeof(BoolTypeConverter))]
+        [Browsable(true)]
+        public bool GlassedDoor { get; set; }
+        #endregion
+
+        #region SIZE
         [Category("4) Основные размеры")]
         [DisplayName("Общая длина проема")]
         [Description("Суммарная длина полотен, толщин рам и монтажных зазоров")]
@@ -150,6 +183,7 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Высота монтажного зазора")]
         [Description("Ширина горизонтального монтажного зазора")]
         public int InstalGapHight { get; private set; }
+        #endregion
 
         #endregion
 
@@ -179,8 +213,118 @@ namespace DOOR_TYPE_CREATOR
 
         public string GetSymbolName()
         {
-            //реализовать конструктор имени типа
-            return "Имя типа";
+            string typeName = "";
+
+            //---------- назначение ---------------
+            switch (WoodDoorPurpose)
+            {
+                case WoodDoorPurpose.DN:
+                    typeName += "Н";
+                    break;
+                case WoodDoorPurpose.DV:
+                    typeName += "Вх";
+                    break;
+                case WoodDoorPurpose.DM:
+                    typeName += "M";
+                    break;
+                case WoodDoorPurpose.DS:
+                    typeName += "Вв";
+                    break;
+                default:
+                    break;
+
+            }
+
+            //-------- размеры ------------------
+
+            //if (DoorLeave1.Length != DoorLeave2.Length)
+            //{
+            //    int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+            //    typeName += $"_{DoorLength}({maxLeaveLength})х{DoorHight}({TransomHight})";
+            //}
+            ////else 
+            //typeName += "_" + DoorLength.ToString();
+            //typeName += "х" + DoorHight.ToString();
+
+            //------------ направление открывания -------------
+            if (DoorLeave2.Length == 0)
+            {
+                if (DoorOpensToLeft)
+                    typeName += "_Л";
+                else typeName += "_Пр";
+            }
+            else
+            {
+                if (DoorLeave1.Length > DoorLeave2.Length) typeName += "_Л";
+                if (DoorLeave1.Length < DoorLeave2.Length) typeName += "_Пр";
+            }
+
+            // ----------- порог ------------
+            if (Doorsill)
+            {
+                typeName += "_Прг";
+            }
+            else
+            {
+                typeName += "_Бпр";
+            }
+
+            //---------- остекленность --------------
+            if (GlassedDoor) typeName += "_О";
+            else typeName += "_Г";
+
+            return typeName;
+        }
+
+        public string GetName()
+        {
+            string name;
+
+            // ----------- назначение двери ------------
+            name = EnumExtensions.GetEnumDescription(WoodDoorPurpose);
+
+            // ----------- число полотен ------------
+            if (DoorLeave2.Length == 0) name += "_1";            
+            else name += "_2";
+            
+            //------------ направление и способ открывания -------------
+            if (DoorLeave2.Length == 0)
+            {
+                if (DoorOpensToLeft)
+                    name += "_Рл";
+                else name += "_Рп";
+            }
+            else
+            {
+                if (DoorLeave1.Length > DoorLeave2.Length) name += "_Рл";
+                if (DoorLeave1.Length < DoorLeave2.Length) name += "_Рп";
+            }
+            //---------- размер проема --------------
+            name += $"_{DoorHight/10}х{_doorLength/10}";
+
+            //---------- остекленность   --------------
+            if (GlassedDoor)  name += "_О";
+            else name += "_Г";
+            // ----------- порог ------------
+            if (Doorsill)
+            {
+                if(_droppingDoorsill) name += "_По";
+                else name += "_Пр";
+            }
+            else name += "_ПрБ";
+
+            //---------- _главная створка {max} мм  --------------
+            if (DoorLeave2.Length != 0)
+            {
+                int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+                name += $"_главная створка {max} мм ";
+            }
+
+            //---------- _высота фрамуги {DoorTransomHight} мм   --------------
+            if (DoorTransomHight != 0) name += $"_высота фрамуги {DoorTransomHight} мм ";
+            
+            //-----------------------------------------------------------------------------------
+            return name;
         }
 
         public Dictionary<string, string> GetSymbolParamsAndValues()
@@ -269,17 +413,16 @@ namespace DOOR_TYPE_CREATOR
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
     public enum WoodDoorPurpose
     {
-        [Description("ДН - дверной блок наружный входной в здание")]
+        [Description("ДН")]
         DN,
 
-        [Description("ДВ - дверной блок внутренний входной в кватиры" +
-            " и в помещения общественных, производственных зданий и cооружений")]
+        [Description("ДВ")]
         DV,
 
-        [Description("ДМ - дверной блок межкомнатный")]
+        [Description("ДМ")]
         DM,
 
-        [Description("ДС - дверной блок санузлов")]
+        [Description("ДС")]
         DS
     }
 

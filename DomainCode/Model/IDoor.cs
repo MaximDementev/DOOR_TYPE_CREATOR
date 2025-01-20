@@ -11,6 +11,7 @@ namespace DOOR_TYPE_CREATOR
         public void SetFamily(Family family);
         public Family GetFamily();
         public string GetSymbolName();
+        public string GetName();
         public Dictionary<string, string> GetSymbolParamsAndValues();
 
         // --------------- Door Properties -----------

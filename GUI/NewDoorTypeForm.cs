@@ -22,7 +22,15 @@ namespace DOOR_TYPE_CREATOR
         private  Dictionary<string, Family> familiesByFamilyDict = new Dictionary<string, Family>();
         private Family _specificFamily;
 
-        private static IDoor[] _doors = [new SteelDoor(), new WoodDoor()];
+        private static IDoor[] _doors = 
+            [
+            new SteelDoor(), 
+            new WoodDoor(), 
+            new AlumDoor(),
+            new PVCDoor(),
+            new FireResistDoor_GOST(),
+            new FireResistDoor_Individual(),
+            ];
         private int DoorTypeCmBoxSelectedIndex = 0;
 
         #endregion
@@ -30,6 +38,7 @@ namespace DOOR_TYPE_CREATOR
         #region Constructor
         public NewDoorTypeForm (Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler)
         {
+            this.TopMost = true;
             InitializeComponent();
 
             _doc = doc;

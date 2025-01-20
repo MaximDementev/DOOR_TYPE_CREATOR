@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Xml.Linq;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -12,7 +13,8 @@ namespace DOOR_TYPE_CREATOR
 
         #region Private Field
         private Family _family;
-        private DoorType DoorType { get; set; } = DoorType.STEEL;        
+        private DoorType DoorType { get; set; } = DoorType.STEEL;    
+        public static int _doorFrameLength = 30;
         #endregion
 
         #region Public Field
@@ -29,13 +31,25 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Имя типа")]
         [Description("Имя типа составляется по внутренним правилам организации")]
         [ReadOnly(false)]
-        public string Symbol_Name { get; private set; }
+        public string Symbol_Name 
+        { get
+            {
+                return GetSymbolName();
+            }
+            private set; 
+        }
 
         [Category("2) Текст")]
         [DisplayName("ADSK_Наименование")]
         [Description("ADSK_Наименование")]
         [ReadOnly(false)]
-        public string Name { get; private set; } = "наименование";
+        public string Name 
+        { get
+            {
+                return GetName();
+            }
+            private set; 
+        }
 
         [Category("2) Текст")]
         [DisplayName("ADSK_Обозначение")]
@@ -51,17 +65,38 @@ namespace DOOR_TYPE_CREATOR
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
-        [Description("Тип стального блока")]
-        public SteelDoorPurpose steelDoorPurpose { get; set; }
+        [Description("ДСН А - дверной стальной блок наружный (группы А)" +
+            "\nДСВх Б - дверной стальной блок входной с лестничной клетки (группы Б)" +
+            "\nДСВ В - дверной стальной блок внутренний (группы В)" +
+            "\nДСВв В1 - дверной стальной блок внутренний для вспомогательных " +
+            "помещений (группа В1; чердаков, подвалов, технических этажей, тамбуров)" +
+            "\nДСУЗ Г - дверной стальной блок с усиленными защитными функциями (группа Г)")]
+        public SteelDoorPurpose SteelDoorPurpose { get; set; }
+
+        [Category("3) Основные параметры")]
+        [DisplayName("Открываемость в помещение")]
+        [Description("Вн - открывание внутрь помещения," +
+            "\nН - открывание наружу")]
+        public OpeningToRoom openingToRoom { get; set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Вариант конструктивного исполнения")]
-        public DesignExecution designExecution { get; set; }
+        [Description("П2лс - с полотнами из двух стальных листов" +
+            "\nПкомб - комбинированный" +
+            "\nПсп - с дверным полотном типа \"сэндвич\"\n" +
+            "О - обычное исполнение")]
+        public SteelDesignExecution DesignExecution { get; set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Взломоустойчивость")]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool BurglarResistant { get; set; }
+
+        [Category("3) Основные параметры")]
+        [DisplayName("Дверь остекленная")]
+        [TypeConverter(typeof(BoolTypeConverter))]
+        [Browsable(true)]
+        public bool GlassedDoor { get; set; }
 
         #endregion
 
@@ -87,6 +122,29 @@ namespace DOOR_TYPE_CREATOR
         [Browsable(true)]
         public int DoorHight { get; private set; }
 
+        [Category("4) Основные размеры")]
+        [DisplayName("Длина коробки")]
+        [Description("Суммарная длина полотен и толщин рам")]
+        public int FrameLength
+        {
+            get
+            {
+                ReCalcSize();
+                return _frameLength;
+            }
+            private set
+            {
+                _frameLength = value;
+            }
+        }
+        private int _frameLength;
+
+        [Category("4) Основные размеры")]
+        [DisplayName("Высота коробки")]
+        [Description("Суммарная высота полотен, фрамуги и толщин рам")]
+        [Browsable(true)]
+        public int FrameHight { get; private set; }
+
         [Browsable(false)]
         public DoorLeave DoorLeave1 { get; set; } = new DoorLeave();
                 
@@ -97,7 +155,7 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Высота фрамуги")]
         [Description("Высота фрамуги между рамой")]
         [Browsable(true)]
-        public int DoorTransomHight { get; private set; }
+        public int TransomHight { get; private set; }
                 
         [Browsable(false)]
         public bool DoorOpensToLeft { get; set; } = true;
@@ -128,7 +186,7 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
-        public int DoorFrameLength { get; private set; }
+        public int DoorFrameLength { get; private set; } = _doorFrameLength;
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
@@ -168,19 +226,152 @@ namespace DOOR_TYPE_CREATOR
 
         public string GetSymbolName()
         {
+            string typeName = "";
+
+            //---------- назначение ---------------
+            switch (SteelDoorPurpose)
+            {
+                case SteelDoorPurpose.DSN_A:
+                    typeName += "Н";
+                    break;
+                case SteelDoorPurpose.DSV_B:
+                    typeName += "Вх";
+                    break;
+                case SteelDoorPurpose.DSV_V:
+                    typeName += "В";
+                    break;
+                case SteelDoorPurpose.DSVv_V1:
+                    typeName += "Вв";
+                    break;
+                case SteelDoorPurpose.DSUZ_G:
+                    typeName += "УЗ";
+                    break;
+                default:
+                    break;
+
+            }
+
+            //-------- размеры ------------------
+
+            //if (DoorLeave1.Length != DoorLeave2.Length)
+            //{
+            //    int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+            //    typeName += $"_{DoorLength}({maxLeaveLength})х{DoorHight}({TransomHight})";
+            //}
+            ////else 
+            //typeName += "_" + DoorLength.ToString();
+            //typeName += "х" + DoorHight.ToString();
+
+            //------------ направление открывания -------------
+            if (DoorLeave2.Length == 0)
+            {
+                if (DoorOpensToLeft) typeName += "_Л";
+                else typeName += "_Пр";
+            }
+            else
+            {
+                if (DoorLeave1.Length > DoorLeave2.Length) typeName += "_Л";
+                if (DoorLeave1.Length < DoorLeave2.Length) typeName += "_Пр";
+            }
+
+            // ----------- порог ------------
+            if (Doorsill)  typeName += "_Прг";
+            else typeName += "_Бпр";
+
+            //---------- остекленность --------------
+            if (GlassedDoor) typeName += "_О";
+            else typeName += "_Г";
+
+            return typeName;
+        }
+
+        public string GetName()
+        {
             string name;
-            // реализовать конструктор имени типа
-            return "Имя типа";
+
+            // ----------- назначение двери ------------
+            name = EnumExtensions.GetEnumDescription(SteelDoorPurpose);
+
+            // ----------- количество полотен ------------
+            if (DoorLeave2.Length == 0)
+            {
+                name += "_Оп";
+            }
+            else
+            {
+                name += "_Дп";
+            }
+            // ----------- порог ------------
+            if (Doorsill)
+            {
+                name += "_Прг";
+            }
+            else
+            {
+                name += "_Брг";
+            }
+            //------------ направление открывания -------------
+            if ( DoorLeave2.Length == 0)
+            {
+                if (DoorOpensToLeft)
+                name += "_Л";
+                else name += "_Пр";
+            }
+            else 
+            {
+                if (DoorLeave1.Length > DoorLeave2.Length) name += "_Л";
+                if (DoorLeave1.Length < DoorLeave2.Length) name += "_Пр";
+            }
+
+            //---------- открываемость в помещение --------------
+            name += "_" + EnumExtensions.GetEnumDescription(openingToRoom);
+
+            //---------- конструктивное исполнение --------------
+            name += "_" + EnumExtensions.GetEnumDescription(DesignExecution);
+
+            //---------- размер коробки --------------
+            name += $"_{FrameHight}х{_frameLength}";
+
+            //---------- _главная створка {max} мм  --------------
+            if (DoorLeave2.Length != 0)
+            {
+                int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+                name += $"_главная створка {max} мм ";
+            }
+
+            //---------- _высота фрамуги {DoorTransomHight} мм   --------------
+            if (TransomHight != 0)
+            {
+                name += $"_высота фрамуги {TransomHight} мм ";
+            }
+
+            //---------- _остекленная   --------------
+            if (GlassedDoor)
+            {
+                name += "_остекленная";
+            }
+
+            return name;
         }
 
         public Dictionary<string, string> GetSymbolParamsAndValues()
         {
             Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
             {
-                {"ADSK_Марка", "новая марка" },
-                {"ADSK_Обозначение", "новое обозначение" },
-                {"ADSK_Масса", "50" },
-
+                {"ADSK_Наименование", Name },
+                {"Коробка_Ширина", DoorFrameLength.ToString() },
+                {"Полотно Правое_Ширина", DoorLeave2.Length.ToString() },
+                {"Полотно Левое_Ширина", DoorLeave1.Length.ToString()  },
+                {"Монтажный зазор_Справа и Слева", InstalGapLength.ToString() },
+                {"Монтажный зазор_Сверху", InstalGapHight.ToString() },
+                {"Фрамуга_Высота", TransomHight.ToString() },
+                {"Полотно_Высота", DoorLeave1.Hight.ToString() },
+                {"Полотно_Левое", Name },
+                {"ADSK_Обозначение", TechnicalStandart.ToString() },
+                //{"ADSK_Предел огнестойкости", Name },
+                //{"Порог", Doorsill.ToString() },
+                //{"Полотно Правое_Тип", Name },
+                //{"Полотно Левое_Тип", Name }
             };
 
             return _paramsAndValuesDict;
@@ -192,7 +383,7 @@ namespace DOOR_TYPE_CREATOR
 
         public void SetTransomHight(int value)
         {
-            DoorTransomHight = value;
+            TransomHight = value;
         }
 
         public void SetLeave1Length(int value)
@@ -227,16 +418,13 @@ namespace DOOR_TYPE_CREATOR
 
         #endregion
 
-
         //--------------------- private methods (Size) --------------------- 
 
         private void ReCalcSize()
         {
-            DoorFrameLength = 30;
-
             int transom = 0;
-            if (DoorTransomHight > 0)
-            { transom = DoorTransomHight + DoorFrameLength; }
+            if (TransomHight > 0)
+            { transom = TransomHight + DoorFrameLength; }
 
             //------------------ InstalGap ----------------------
             decimal tempDoorLength = 2 * DoorFrameLength + DoorLeave1.Length
@@ -251,9 +439,11 @@ namespace DOOR_TYPE_CREATOR
             InstalGapHight = (int)(tempDoorHight - (DoorLeave1.Hight + DoorFrameLength + transom));
             //---------------------------------------------------
 
+            _frameLength = 2 * DoorFrameLength + DoorLeave1.Length + DoorLeave2.Length;
+            FrameHight = DoorLeave1.Hight + DoorFrameLength + transom;
 
-            _doorLength = 2 * DoorFrameLength + DoorLeave1.Length + DoorLeave2.Length + 2 * InstalGapLength;
-            DoorHight = DoorLeave1.Hight + DoorFrameLength + transom + InstalGapHight;
+            _doorLength = _frameLength + 2 * InstalGapLength;
+            DoorHight = FrameHight + InstalGapHight;
 
             Symbol_Name = GetSymbolName();
         }
@@ -264,36 +454,45 @@ namespace DOOR_TYPE_CREATOR
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
     public enum SteelDoorPurpose
     {
-        [Description("ДСН А - дверной стальной блок наружный (группы А)")]
+        [Description("ДСН А")]
         DSN_A,
 
-        [Description("ДСВх Б - дверной стальной блок входной " +
-            "с лестничной клетки (группы Б)")]
+        [Description("ДСВх Б")]
         DSV_B,
 
-        [Description("ДСВ В - дверной стальной блок внутренний (группы В)")]
+        [Description("ДСВ В")]
         DSV_V,
 
-        [Description("ДСВв В1 - дверной стальной блок внутренний " +
-            "для вспомогательных помещений (группа В1; чердаков, подвалов, " +
-            "технических этажей, тамбуров)")]
+        [Description("ДСВв В1")]
         DSVv_V1,
 
-        [Description("ДСУЗ Г - дверной стальной блок с усиленными " +
-            "защитными функциями (группа Г)")]
+        [Description("ДСУЗ Г")]
         DSUZ_G,
     }
 
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
-    public enum DesignExecution
+    public enum SteelDesignExecution
     {
-        [Description("П2лс - с полотнами из двух стальных листов")]
+        [Description("П2лс")]
         P2ls,
 
-        [Description("Пкомб - комбинированный")]
+        [Description("Пкомб")]
         Pcomb,
 
-        [Description("Псп - с дверным полотном типа \"сэндвич\"")]
-        Psp
+        [Description("Псп")]
+        Psp,
+
+        [Description("О")]
+        Ob
+    }
+
+    [TypeConverter(typeof(EnumDescriptionTypeConverter))]
+    public enum OpeningToRoom
+    {
+        [Description("Вн")]
+        In,
+
+        [Description("Н")]
+        Out,
     }
 }

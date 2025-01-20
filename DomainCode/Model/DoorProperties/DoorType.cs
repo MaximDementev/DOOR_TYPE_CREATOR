@@ -18,7 +18,7 @@ namespace DOOR_TYPE_CREATOR
         WOOD,
 
         [Description("Алюминиевая")]
-        ALUMINIUM,
+        ALUM,
 
         [Description("ПВХ")]
         PVC,
