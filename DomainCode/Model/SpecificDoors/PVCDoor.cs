@@ -1,7 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 
 namespace DOOR_TYPE_CREATOR
@@ -112,7 +111,7 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Высота фрамуги")]
         [Description("Высота фрамуги между рамой")]
         [Browsable(true)]
-        public int DoorTransomHight { get; private set; }
+        public int TransomHight { get; private set; }
 
         [Browsable(false)]
         public bool DoorOpensToLeft { get; set; } = true;
@@ -276,7 +275,7 @@ namespace DOOR_TYPE_CREATOR
             else name += "_Брг";
 
             //---------- наличие фрамуги   --------------
-            if (DoorTransomHight != 0) name += "_Ф";
+            if (TransomHight != 0) name += "_Ф";
 
             // --------- способы открывания дверей ------------
             name += "_Р";
@@ -293,23 +292,14 @@ namespace DOOR_TYPE_CREATOR
             }
 
             //---------- _высота фрамуги {DoorTransomHight} мм   --------------
-            if (DoorTransomHight != 0) name += $"_высота фрамуги {DoorTransomHight} мм ";
+            if (TransomHight != 0) name += $"_высота фрамуги {TransomHight} мм ";
 
             return name;
         }
 
-
-        public Dictionary<string, string> GetSymbolParamsAndValues()
+        public string GetFireResistance()
         {
-            Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
-            {
-                {"ADSK_Марка", "новая марка" },
-                {"ADSK_Обозначение", "новое обозначение" },
-                {"ADSK_Масса", "50" },
-
-            };
-
-            return _paramsAndValuesDict;
+            return null;
         }
 
         #endregion
@@ -318,7 +308,7 @@ namespace DOOR_TYPE_CREATOR
 
         public void SetTransomHight(int value)
         {
-            DoorTransomHight = value;
+            TransomHight = value;
         }
 
         public void SetLeave1Length(int value)
@@ -361,8 +351,8 @@ namespace DOOR_TYPE_CREATOR
             DoorFrameLength = 30;
 
             int transom = 0;
-            if (DoorTransomHight > 0)
-            { transom = DoorTransomHight + DoorFrameLength; }
+            if (TransomHight > 0)
+            { transom = TransomHight + DoorFrameLength; }
 
             //------------------ InstalGap ----------------------
             decimal tempDoorLength = 2 * DoorFrameLength + DoorLeave1.Length

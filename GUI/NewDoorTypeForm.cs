@@ -18,9 +18,10 @@ namespace DOOR_TYPE_CREATOR
         private NewSymbolCommand_EventHandler _newSymbolCommand_EventHandler;
         private Document _doc;
 
-        private  List<string> familiesName = new List<string>();
-        private  Dictionary<string, Family> familiesByFamilyDict = new Dictionary<string, Family>();
-        private Family _specificFamily;
+        string _oneLeaveDoorName = "KRGP_Дверь_Однопольная";
+        string _twoLeaveDoorName = "KRGP_Дверь_Двупольная";
+        Family _oneLeaveDoor;
+        Family _twoLeaveDoor;
 
         private static IDoor[] _doors = 
             [
@@ -85,24 +86,10 @@ namespace DOOR_TYPE_CREATOR
                 .Where(f => f.FamilyCategory != null && f.FamilyCategory.Id.IntegerValue == (int)BuiltInCategory.OST_Doors)
                 .ToList();
 
-
             if (families.Count == 0) throw new Exception($"Не найдено семейств, удовлетворяющих требованиям");
 
-            foreach (Family family in families)
-            {
-                if (
-                    !string.IsNullOrEmpty(family.Name)
-                    //добавиь фильтрацию семейств, чтобы были только те,
-                    //которые удовлетворяют нашим требовтаниям
-                    )
-                {
-                    familiesByFamilyDict.Add(family.Name, family);
-                    familiesName.Add(family.Name);
-
-                }
-            }
-
-            _specificFamily = families.FirstOrDefault();
+            _oneLeaveDoor = families.FirstOrDefault(f => f.Name == _oneLeaveDoorName);
+            _twoLeaveDoor = families.FirstOrDefault(f => f.Name == _twoLeaveDoorName);
         }
         private void InitEvents()
         {
@@ -133,11 +120,6 @@ namespace DOOR_TYPE_CREATOR
         private void NewSymbol()
         {
             _newSymbolCommand_EventHandler?.Raise(_doors[DoorTypeCmBoxSelectedIndex]);
-        }
-
-        private void SetParamsToSymbol()
-        {
-            //сделать новый хендлер для заполнения параметров
         }
 
         //--------------------- eventsMethods --------------------- 
@@ -262,7 +244,9 @@ namespace DOOR_TYPE_CREATOR
 
         private void UpdateDoorFields()
         {
-            _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_specificFamily);
+            if(oneDoorLeave_radioButton.Checked)
+            _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_oneLeaveDoor);
+            else _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_twoLeaveDoor);
 
             _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Length(GetValueFromBox(FirstDoorLeave_textBox));
             _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Hight(GetValueFromBox(DoorLeaveHight_textBox));

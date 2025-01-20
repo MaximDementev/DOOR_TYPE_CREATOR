@@ -104,7 +104,7 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Высота фрамуги")]
         [Description("Высота фрамуги между рамой")]
         [Browsable(true)]
-        public int DoorTransomHight { get; private set; }
+        public int TransomHight { get; private set; }
 
         [Browsable(false)]
         public bool DoorOpensToLeft { get; set; } = true;
@@ -321,22 +321,15 @@ namespace DOOR_TYPE_CREATOR
             }
 
             //---------- _высота фрамуги {DoorTransomHight} мм   --------------
-            if (DoorTransomHight != 0) name += $"_высота фрамуги {DoorTransomHight} мм ";
+            if (TransomHight != 0) name += $"_высота фрамуги {TransomHight} мм ";
             
             //-----------------------------------------------------------------------------------
             return name;
         }
 
-        public Dictionary<string, string> GetSymbolParamsAndValues()
+        public string GetFireResistance()
         {
-            Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
-            {
-                {"ADSK_Марка", "новая марка" },
-                {"ADSK_Обозначение", "новое обозначение" },
-
-            };
-
-            return _paramsAndValuesDict;
+            return null;
         }
 
         #endregion
@@ -345,7 +338,7 @@ namespace DOOR_TYPE_CREATOR
 
         public void SetTransomHight(int value)
         {
-            DoorTransomHight = value;
+            TransomHight = value;
         }
 
 
@@ -387,8 +380,8 @@ namespace DOOR_TYPE_CREATOR
             DoorFrameLength = 30;
 
             int transom = 0;
-            if (DoorTransomHight > 0)
-            { transom = DoorTransomHight + DoorFrameLength; }
+            if (TransomHight > 0)
+            { transom = TransomHight + DoorFrameLength; }
 
             //------------------ InstalGap ----------------------
             decimal tempDoorLength = 2 * DoorFrameLength + DoorLeave1.Length

@@ -76,6 +76,7 @@
     <Compile Include="DomainCode\Model\SpecificDoors\WoodDoor.cs" />
     <Compile Include="DomainCode\Util\BoolTypeConverter.cs" />
     <Compile Include="DomainCode\Util\EnumExtention.cs" />
+    <Compile Include="FamilyHandler\FamilyParamHandler.cs" />
     <Compile Include="FamilyHandler\NewSymbolCommand_EventHandler.cs" />
     <Compile Include="DOOR_TYPE_CREATOR.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\DoorLeave.cs" />

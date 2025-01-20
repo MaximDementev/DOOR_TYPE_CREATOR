@@ -5,6 +5,18 @@ namespace DOOR_TYPE_CREATOR
 {
     public interface IDoor
     {
+        public string TechnicalStandart { get; }
+
+        #region SIZE
+        public int TransomHight { get; }
+        public bool Doorsill { get; set; }
+        public int DoorFrameLength { get;  }
+        public DoorLeave DoorLeave1 { get; set; }
+        public int InstalGapLength { get; }
+        public int InstalGapHight { get;}
+        #endregion
+
+
         // --------------- Main Properties -----------
 
         public BuiltInCategory GetBuiltInCategory();
@@ -12,7 +24,7 @@ namespace DOOR_TYPE_CREATOR
         public Family GetFamily();
         public string GetSymbolName();
         public string GetName();
-        public Dictionary<string, string> GetSymbolParamsAndValues();
+        public string GetFireResistance();
 
         // --------------- Door Properties -----------
 

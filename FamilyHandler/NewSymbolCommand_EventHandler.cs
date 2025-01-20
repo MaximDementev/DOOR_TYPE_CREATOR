@@ -38,7 +38,8 @@ namespace DOOR_TYPE_CREATOR
         public void Execute(UIApplication app)
         {
             doc = app.ActiveUIDocument.Document;
-            _symbolParamsAndValuesDict = _specificDoor.GetSymbolParamsAndValues();
+            _symbolParamsAndValuesDict = FamilyParamHandler
+                .GetSymbolParamsAndValues(_specificDoor);
             _newSymbolName = _specificDoor.GetSymbolName();
 
             try

@@ -1,10 +1,7 @@
 ﻿using Autodesk.Revit.DB;
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Xml.Linq;
-
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -55,13 +52,6 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("ADSK_Обозначение")]
         [Description("ГОСТ, ТУ, СТО и др.")]
         public string TechnicalStandart { get; } = "ГОСТ Р 57327-2016";
-
-
-        //[Category("3) Основные параметры")]
-        //[DisplayName("ADSK_Предел огнестойкости")]
-        //[Description("ГОСТ, ТУ, СТО и др.")]
-        //[Browsable(false)]
-        //public FireResistance FireResistance { get; set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
@@ -354,27 +344,9 @@ namespace DOOR_TYPE_CREATOR
             return name;
         }
 
-        public Dictionary<string, string> GetSymbolParamsAndValues()
+        public string GetFireResistance()
         {
-            Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
-            {
-                {"ADSK_Наименование", Name },
-                {"Коробка_Ширина", DoorFrameLength.ToString() },
-                {"Полотно Правое_Ширина", DoorLeave2.Length.ToString() },
-                {"Полотно Левое_Ширина", DoorLeave1.Length.ToString()  },
-                {"Монтажный зазор_Справа и Слева", InstalGapLength.ToString() },
-                {"Монтажный зазор_Сверху", InstalGapHight.ToString() },
-                {"Фрамуга_Высота", TransomHight.ToString() },
-                {"Полотно_Высота", DoorLeave1.Hight.ToString() },
-                {"Полотно_Левое", Name },
-                {"ADSK_Обозначение", TechnicalStandart.ToString() },
-                //{"ADSK_Предел огнестойкости", Name },
-                //{"Порог", Doorsill.ToString() },
-                //{"Полотно Правое_Тип", Name },
-                //{"Полотно Левое_Тип", Name }
-            };
-
-            return _paramsAndValuesDict;
+            return null;
         }
 
         #endregion
@@ -447,7 +419,6 @@ namespace DOOR_TYPE_CREATOR
 
             Symbol_Name = GetSymbolName();
         }
-
     }
 
 
