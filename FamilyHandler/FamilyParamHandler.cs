@@ -1,16 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
+﻿using System.Collections.Generic;
 
 namespace DOOR_TYPE_CREATOR
 {
     public static class FamilyParamHandler
     {
-
-
         public static Dictionary<string, string> GetParamsNamesAndValuesDict(IDoor door)
         {
             Dictionary<string, string> _resultDict; 
@@ -28,7 +21,7 @@ namespace DOOR_TYPE_CREATOR
             Dictionary<string, string> _resultDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                //{"Полотно_Тип", ### },
+                //{"Полотно_Тип", "KRGP_Полотно : Без перекладины_Остекленное" },
 
                 {"Полотно_Левое", door.DoorOpensToLeft.ToString() },
 
@@ -49,8 +42,8 @@ namespace DOOR_TYPE_CREATOR
             Dictionary<string, string> _resultDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                //{"Полотно Левое_Тип", ### },
-                //{"Полотно Правое_Тип", ### },
+                //{"Полотно Левое_Тип", "###" },
+                //{"Полотно Правое_Тип", "###" },
 
                 //размеры полотна
                 {"Полотно Правое_Ширина", door.DoorLeave2.Length.ToString() },
@@ -70,7 +63,7 @@ namespace DOOR_TYPE_CREATOR
             Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                //{"Фрамуга_Тип", *** },
+                //{"Фрамуга_Тип", "***" },
 
                 //текст
                 {"ADSK_Наименование", door.GetName() },
@@ -81,7 +74,7 @@ namespace DOOR_TYPE_CREATOR
                 //размеры фрамуга
                 {"Фрамуга_Высота", door.TransomHight.ToString() },
                 {"Фрамуга_Рама_Высота", door.DoorFrameLength.ToString()},
-                {"Фрамуга_Рама_Ширина", door.DoorFrameLength.ToString()},
+                {"Фрамуга_Рама_Толщина", door.DoorFrameLength.ToString()},
 
                 //размеры полотна
                 {"Полотно_Высота", door.DoorLeave1.Hight.ToString() },

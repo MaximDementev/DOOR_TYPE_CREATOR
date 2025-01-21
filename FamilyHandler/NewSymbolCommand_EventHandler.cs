@@ -71,12 +71,21 @@ namespace DOOR_TYPE_CREATOR
 
                     _newType = _existSymbol.Duplicate(_newSymbolName) as FamilySymbol;
 
+                    string errors = null;
+
                     foreach (var paramAndValue in _symbolParamsAndValuesDict)
                     {
                         string paramName = paramAndValue.Key;
                         string paramValue = paramAndValue.Value;
-                        SetValueToParam(paramName, paramValue);
+                        try
+                        {
+                            SetValueToParam(paramName, paramValue);
+                        }
+                        catch
+                        { errors += $"Параметр \"{paramName}\", значение \"{paramValue}\"\n"; }
                     }
+
+                    if (errors != null) TaskDialog.Show("Незаполненные параметры", errors);
 
                     transaction.Commit();
                 }
@@ -138,7 +147,14 @@ namespace DOOR_TYPE_CREATOR
                         
                         break;
                     }
-                case "ElementId":
+                //case "FamilyType":
+                //    {
+                //        parameter.Set(0);
+
+                //        break;
+                //    }
+                default :
+                    TaskDialog.Show("Ошибка", $"Тип данных: {dataType}");
                     break;
             }
         }
