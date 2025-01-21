@@ -6,11 +6,12 @@ using System.ComponentModel;
 
 namespace DOOR_TYPE_CREATOR
 {
-    public class FireResistDoor_GOST : IDoor
+    public class Steel_FireResistDoor_Individual : IDoor
     {
         #region Private Field
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.STEEL;
+        public static int _doorFrameLength = 30;
         #endregion
 
         #region Public Field
@@ -52,19 +53,17 @@ namespace DOOR_TYPE_CREATOR
         [Category("2) Текст")]
         [DisplayName("ADSK_Обозначение")]
         [Description("ГОСТ, ТУ, СТО и др.")]
-        public string TechnicalStandart { get; } = "ГОСТ Р 57327-2016";
+        public string TechnicalStandart { get; } = "Индвидуальное изготовление";
 
 
         [Category("3) Основные параметры")]
         [DisplayName("ADSK_Предел огнестойкости")]
         [Description("ГОСТ, ТУ, СТО и др.")]
-        public FireResistance_GOST FireResistance { get; set; }
+        public FireResistance FireResistance { get; set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
-        [Description("ДПС - дверь противопожарная стальная глухая\n" +
-            "ДПСО - дверь противопожарная стальная остекленная")]
-        public FireResistDoorPurpose FireResistDoorPurpose { get; set; }
+        public FireResistDoorPurpose_Steel_Individual FireResistDoorPurpose { get; set; }
 
         #endregion
 
@@ -140,6 +139,8 @@ namespace DOOR_TYPE_CREATOR
             {
                 if (DoorOpensToLeft)
                     return "Налево";
+                if (DoorLeave1.Length == DoorLeave2.Length)
+                    return "";
                 return "Направо";
 
             }
@@ -156,7 +157,7 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
-        public int DoorFrameLength { get; private set; }
+        public int DoorFrameLength { get; private set; } = _doorFrameLength;
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
@@ -196,24 +197,23 @@ namespace DOOR_TYPE_CREATOR
 
         public string GetSymbolName()
         {
-            string typeName = "";
-
+            string typeName = "П";
+               
             //-------- размеры ------------------
 
-            //if (DoorLeave1.Length != DoorLeave2.Length)
-            //{
-            //    int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-            //    typeName += $"_{DoorLength}({maxLeaveLength})х{DoorHight}({TransomHight})";
-            //}
-            ////else 
-            //typeName += "_" + DoorLength.ToString();
-            //typeName += "х" + DoorHight.ToString();
+            typeName += $"_{_doorLength}";
+            if (DoorLeave1.Length != DoorLeave2.Length && DoorLeave2.Length > 0)
+            {
+                int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+                typeName += $"({maxLeaveLength})";
+            }
+            typeName += $"х{DoorHight.ToString()}";
+            if (TransomHight != 0) typeName += $"({TransomHight})";
 
             //------------ направление открывания -------------
             if (DoorLeave2.Length == 0)
             {
-                if (DoorOpensToLeft)
-                    typeName += "_Л";
+                if (DoorOpensToLeft) typeName += "_Л";
                 else typeName += "_Пр";
             }
             else
@@ -226,29 +226,25 @@ namespace DOOR_TYPE_CREATOR
             typeName += $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
 
             // ----------- порог ------------
-            if (Doorsill)
-            {
-                typeName += "_Прг";
-            }
-            else
-            {
-                typeName += "_Бпр";
-            }
+            if (Doorsill) typeName += "_Прг"; 
+            else typeName += "_Бпр"; 
 
             //---------- остекленность --------------
             switch (FireResistDoorPurpose)
             {
-                case FireResistDoorPurpose.DPS:
-                    typeName += "Г";
+                case FireResistDoorPurpose_Steel_Individual.DPS:
+                    typeName += "_Г";
                     break;
-                case FireResistDoorPurpose.DPSO:
-                    typeName += "О";
+                case FireResistDoorPurpose_Steel_Individual.DPSO:
+                    typeName += "_О";
                     break;
                 default:
                     break;
 
             }
 
+            // ----------- фрамуга ------------
+            if (TransomHight != 0) typeName += "_Ф";
 
             return typeName;
         }
@@ -261,49 +257,36 @@ namespace DOOR_TYPE_CREATOR
             name = EnumExtensions.GetEnumDescription(FireResistDoorPurpose);
 
             // ----------- количество полотен ------------
-            if (DoorLeave2.Length == 0)
-            {
-                name += "_01";
-            }
-            else
-            {
-                name += "_02";
-            }
-
+            if (DoorLeave2.Length == 0) name += " однопольная";            
+            else name += " двупольная";
             //------------ направление открывания -------------
             if (DoorLeave2.Length == 0)
             {
-                if (DoorOpensToLeft)
-                    name += "_л.";
-                else name += "_пр.";
+                if (DoorOpensToLeft) name += " левая";
+                else name += " правая";
             }
             else
             {
-                if (DoorLeave1.Length > DoorLeave2.Length) name += "_л.";
-                if (DoorLeave1.Length < DoorLeave2.Length) name += "_пр.";
+                if (DoorLeave1.Length > DoorLeave2.Length) name += " левая";
+                if (DoorLeave1.Length < DoorLeave2.Length) name += " правая";
             }
 
             // ----------- предел огнестойкости ------------
-            name += $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            name += $" {EnumExtensions.GetEnumDescription(FireResistance)}";
 
             //---------- размер коробки --------------
-            name += $"_{FrameHight}-{_frameLength}";
-
-            //----------------- обозначение ТУ --------------
-            name += $"_{TechnicalStandart}";
-
+            name += $" {FrameHight}х{_frameLength}";
+                        
             //---------- _главная створка {max} мм  --------------
             if (DoorLeave2.Length != 0)
             {
                 int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-                name += $"_главная створка {max} мм ";
+                name += $", главная створка {max} мм";
             }
 
             //---------- _высота фрамуги {DoorTransomHight} мм   --------------
-            if (TransomHight != 0)
-            {
-                name += $"_высота фрамуги {TransomHight} мм ";
-            }
+            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм";
+            
 
 
 
@@ -360,54 +343,38 @@ namespace DOOR_TYPE_CREATOR
 
         private void ReCalcSize()
         {
-            DoorFrameLength = 30;
-
             int transom = 0;
-            if (TransomHight > 0)
-            { transom = TransomHight + DoorFrameLength; }
+            if (TransomHight > 0) transom = TransomHight + _doorFrameLength;
 
             //------------------ InstalGap ----------------------
-            decimal tempDoorLength = 2 * DoorFrameLength + DoorLeave1.Length
+            decimal tempDoorLength = 2 * _doorFrameLength + DoorLeave1.Length
                 + DoorLeave2.Length + 2 * 20;
             tempDoorLength = Math.Ceiling(tempDoorLength / 50) * 50;
 
-            decimal tempDoorHight = DoorLeave1.Hight + DoorFrameLength + transom + 20;
+            decimal tempDoorHight = DoorLeave1.Hight + _doorFrameLength + transom + 20;
             tempDoorHight = Math.Ceiling(tempDoorHight / 50) * 50;
 
-            InstalGapLength = (int)(tempDoorLength - (2 * DoorFrameLength + DoorLeave1.Length
+            InstalGapLength = (int)(tempDoorLength - (2 * _doorFrameLength + DoorLeave1.Length
                 + DoorLeave2.Length)) / 2;
-            InstalGapHight = (int)(tempDoorHight - (DoorLeave1.Hight + DoorFrameLength + transom));
+            InstalGapHight = (int)(tempDoorHight - (DoorLeave1.Hight + _doorFrameLength + transom));
             //---------------------------------------------------
 
-            _frameLength = 2 * DoorFrameLength + DoorLeave1.Length + DoorLeave2.Length;
-            FrameHight = DoorLeave1.Hight + DoorFrameLength + transom;
+            _frameLength = 2 * _doorFrameLength + DoorLeave1.Length + DoorLeave2.Length;
+            FrameHight = DoorLeave1.Hight + _doorFrameLength + transom;
 
             _doorLength = _frameLength + 2 * InstalGapLength;
             DoorHight = FrameHight + InstalGapHight;
-
-            Symbol_Name = GetSymbolName();
         }
 
     }
 
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
-    public enum FireResistDoorPurpose
+    public enum FireResistDoorPurpose_Steel_Individual
     {
-        [Description("ДПС")]
+        [Description("Дверь противопожарная стальная глухая")]
         DPS,
 
-        [Description("ДПСО")]
+        [Description("Дверь противопожарная стальная остекленная")]
         DPSO
     }
-
-    public enum FireResistance_GOST
-    {
-        EI15, 
-        EIS15, 
-        EI30, 
-        EI60, 
-        EIS60, 
-        EIS30, 
-    }
-
 }

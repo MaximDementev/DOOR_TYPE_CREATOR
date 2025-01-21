@@ -67,10 +67,13 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DomainCode\Model\DoorProperties\FireResistance.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\FireResistance_SteelGost.cs" />
     <Compile Include="DomainCode\Model\IDoor.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\AlumDoor.cs" />
-    <Compile Include="DomainCode\Model\SpecificDoors\FireResistDoor_Individual.cs" />
-    <Compile Include="DomainCode\Model\SpecificDoors\FireResistDoor_GOST.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Alum_FireResistDoor_Individual.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Steel_FireResistDoor_Individual.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Steel_FireResistDoor_GOST.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\PVCDoor.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\SteelDoor.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\WoodDoor.cs" />

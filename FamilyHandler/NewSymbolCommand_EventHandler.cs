@@ -138,6 +138,8 @@ namespace DOOR_TYPE_CREATOR
                         
                         break;
                     }
+                case "ElementId":
+                    break;
             }
         }
 

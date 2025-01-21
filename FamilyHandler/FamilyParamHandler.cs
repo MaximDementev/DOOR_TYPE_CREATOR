@@ -10,6 +10,7 @@ namespace DOOR_TYPE_CREATOR
     public static class FamilyParamHandler
     {
 
+
         public static Dictionary<string, string> GetParamsNamesAndValuesDict(IDoor door)
         {
             Dictionary<string, string> _resultDict; 
@@ -79,8 +80,8 @@ namespace DOOR_TYPE_CREATOR
 
                 //размеры фрамуга
                 {"Фрамуга_Высота", door.TransomHight.ToString() },
-                //{"Фрамуга_Рама_Высота", ***},
-                //{"Фрамуга_Рама_Ширина", ***},
+                {"Фрамуга_Рама_Высота", door.DoorFrameLength.ToString()},
+                {"Фрамуга_Рама_Ширина", door.DoorFrameLength.ToString()},
 
                 //размеры полотна
                 {"Полотно_Высота", door.DoorLeave1.Hight.ToString() },
@@ -92,7 +93,7 @@ namespace DOOR_TYPE_CREATOR
 
                 // размеры коробка
                 {"Коробка_Ширина",  door.DoorFrameLength.ToString() },
-                //{"Коробка_Толщина", **** },
+                {"Коробка_Толщина", door.DoorFrameLength.ToString() },
 
                 //размеры рамы
 

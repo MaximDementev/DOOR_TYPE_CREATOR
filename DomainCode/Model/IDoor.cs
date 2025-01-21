@@ -1,5 +1,4 @@
 ﻿using Autodesk.Revit.DB;
-using System.Collections.Generic;
 
 namespace DOOR_TYPE_CREATOR
 {

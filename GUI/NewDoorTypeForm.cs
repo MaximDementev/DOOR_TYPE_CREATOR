@@ -18,10 +18,27 @@ namespace DOOR_TYPE_CREATOR
         private NewSymbolCommand_EventHandler _newSymbolCommand_EventHandler;
         private Document _doc;
 
-        string _oneLeaveDoorName = "KRGP_Дверь_Однопольная";
-        string _twoLeaveDoorName = "KRGP_Дверь_Двупольная";
-        Family _oneLeaveDoor;
-        Family _twoLeaveDoor;
+        private string _oneLeaveDoorName = "KRGP_Дверь_Однопольная";
+        private string _twoLeaveDoorName = "KRGP_Дверь_Двупольная";
+        private Family _oneLeaveDoor;
+        private Family _twoLeaveDoor;
+
+        //ограничения размеров
+        private static int _minDoorTransomHight = 200;
+        private static int _maxDoorTransomHight = 600;
+        private static int _DoorTransomHightStep = 50;
+
+        private static int _minDoorLeaveLength = 300;
+        private static int _maxDoorLeaveLength = 1000;
+        private static int _DoorLeaveLengthStep = 100;
+
+        private static int _minDoorLeaveHight = 2050;
+        private static int _maxDoorLeaveHight = 2400;
+        private static int _DoorLeaveHightStep = 10;
+
+        private static int _minDoorLeavesLength = 1200;
+        private static int _maxDoorLeavesLength = 2000;
+        private static int _DoorLeavesLengthStep = 100;
 
         private static IDoor[] _doors = 
             [
@@ -29,10 +46,13 @@ namespace DOOR_TYPE_CREATOR
             new WoodDoor(), 
             new AlumDoor(),
             new PVCDoor(),
-            new FireResistDoor_GOST(),
-            new FireResistDoor_Individual(),
+            new Steel_FireResistDoor_GOST(),
+            new Steel_FireResistDoor_Individual(),
+            new Alum_FireResistDoor_Individual(),
             ];
         private int DoorTypeCmBoxSelectedIndex = 0;
+
+
 
         #endregion
 
@@ -53,12 +73,26 @@ namespace DOOR_TYPE_CREATOR
             UpdatePropertyGrid();
         }
 
+        private static List<int> CreateList(int start, int finish, int step)
+        {
+            List<int> list = new List<int>();
+            for (int i = start; i <= finish; i += step)
+            { 
+                list.Add(i);
+            }
+            return list;
+        }
         private void InitComboBoxes()
         {
             DoorType_comboBox.DataSource = Enum.GetValues(typeof(DoorType));
             DoorType_comboBox.SelectedIndex = DoorTypeCmBoxSelectedIndex;
             DoorType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            DoorType_comboBox.SelectedIndex = 0;
+
+            FirstDoorLeave_comboBox.DataSource = CreateList(_minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
+            SecondDoorLeave_comboBox.DataSource = CreateList(_minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
+            DoorLeavesSum_comboBox.DataSource = CreateList(_minDoorLeavesLength, _maxDoorLeavesLength, _DoorLeavesLengthStep);
+            DoorLeaveHight_comboBox.DataSource = CreateList(_minDoorLeaveHight, _maxDoorLeaveHight, _DoorLeaveHightStep);
+            DoorTransom_comboBox.DataSource = CreateList(_minDoorTransomHight, _maxDoorTransomHight, _DoorTransomHightStep);
 
             DoorType_comboBox.DropDownWidth = 400;
 
@@ -69,14 +103,14 @@ namespace DOOR_TYPE_CREATOR
             RightDoorLeave_label.Visible = false;
             equals_label.Visible = false;
             DoorLeavesSum_label.Visible = false;
-            SecondDoorLeave_textBox.Visible = false;
-            DoorLeavesSum_textBox.Visible = false;
+            SecondDoorLeave_comboBox.Visible = false;
+            DoorLeavesSum_comboBox.Visible = false;
 
-            FirstDoorLeave_textBox.Text = "800";
-            SecondDoorLeave_textBox.Text = "800";
-            DoorLeavesSum_textBox.Text = "1600";
-            DoorLeaveHight_textBox.Text = "2200";
-            DoorTransom_textBox.Text = "0";
+            FirstDoorLeave_comboBox.Text = "800";
+            SecondDoorLeave_comboBox.Text = "800";
+            DoorLeavesSum_comboBox.Text = "1600";
+            DoorLeaveHight_comboBox.Text = "2200";
+            DoorTransom_comboBox.Text = "0";
             Rounding_comboBox.Text = "5";
         }
         private void FindDoorFamilies()
@@ -87,10 +121,18 @@ namespace DOOR_TYPE_CREATOR
                 .Where(f => f.FamilyCategory != null && f.FamilyCategory.Id.IntegerValue == (int)BuiltInCategory.OST_Doors)
                 .ToList();
 
-            if (families.Count == 0) throw new Exception($"Не найдено семейств, удовлетворяющих требованиям");
+            if (families.Count == 0) throw new Exception("Не найдено семейств дверей");
 
+            string ErrorMessage = "";
             _oneLeaveDoor = families.FirstOrDefault(f => f.Name == _oneLeaveDoorName);
+            if (_oneLeaveDoor == null) ErrorMessage += $"\nВ документе на найдено семейство \"{_oneLeaveDoorName}\"";
             _twoLeaveDoor = families.FirstOrDefault(f => f.Name == _twoLeaveDoorName);
+            if (_twoLeaveDoor == null) ErrorMessage += $"\nВ документе на найдено семейство \"{_twoLeaveDoorName}\"";
+
+            if (ErrorMessage != "") throw new Exception(ErrorMessage);
+
+
+
         }
         private void InitEvents()
         {
@@ -100,10 +142,10 @@ namespace DOOR_TYPE_CREATOR
             DoorOpensToLeft_checkBox.CheckedChanged += JustUpdateDataAndGrid;
             Doorsill_checkBox.CheckedChanged += JustUpdateDataAndGrid;
 
-            FirstDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            SecondDoorLeave_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            DoorLeaveHight_textBox.TextChanged += DoorLeaveTransomSizes_changed;
-            DoorTransom_textBox.TextChanged += DoorLeaveTransomSizes_changed;
+            FirstDoorLeave_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
+            SecondDoorLeave_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
+            DoorLeaveHight_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
+            DoorTransom_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
 
             Rounding_comboBox.TextChanged += RoundingCheck;
         }
@@ -115,7 +157,6 @@ namespace DOOR_TYPE_CREATOR
         private void NewSymbol_button_Click(object sender, EventArgs e)
         {
             NewSymbol();
-            //    SetParamsToSymbol();
         }
 
         private void NewSymbol()
@@ -132,11 +173,6 @@ namespace DOOR_TYPE_CREATOR
             UpdatePropertyGrid();
         }
 
-        private void DoorFamily_comboBox_changed(object sender, EventArgs e)
-        {
-            UpdatePropertyGrid();
-        }
-
         private void OneDoorLeave_radioButton_changed(object sender, EventArgs e)
         {
             DoorLeavesNumberRefresh();
@@ -144,11 +180,28 @@ namespace DOOR_TYPE_CREATOR
             UpdatePropertyGrid();
         }
 
-        private void DoorLeaveTransomSizes_changed(object sender, EventArgs e)
+        private void DoorLeaveSizesAndTransomSize_changed(object sender, EventArgs e)
         {
+            CheckControlValue(FirstDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength);
+            CheckControlValue(SecondDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength);
+            CheckControlValue(DoorLeaveHight_comboBox, _minDoorLeaveHight, _maxDoorLeaveHight);
+            CheckControlValue(DoorTransom_comboBox, _minDoorTransomHight, _maxDoorTransomHight);
+
             ReCalcDoorSizes();
             UpdateDoorFields();
             UpdatePropertyGrid();
+        }
+
+        private async void CheckControlValue(System.Windows.Forms.Control control, int min, int max)
+        {
+            await Task.Delay(1000);
+
+            int value = GetValueFromBox(control);
+
+            if (value > max)
+                control.Text = max.ToString();
+            if (value < min && value != 0)
+                control.Text = min.ToString();
         }
 
         private void JustUpdateDataAndGrid(object sender, EventArgs e)
@@ -181,8 +234,8 @@ namespace DOOR_TYPE_CREATOR
                 RightDoorLeave_label.Visible = false;
                 equals_label.Visible = false;
                 DoorLeavesSum_label.Visible = false;
-                SecondDoorLeave_textBox.Visible = false;
-                DoorLeavesSum_textBox.Visible = false;
+                SecondDoorLeave_comboBox.Visible = false;
+                DoorLeavesSum_comboBox.Visible = false;
                 DoorOpensToLeft_checkBox.Visible = true;
             }
             else
@@ -191,26 +244,27 @@ namespace DOOR_TYPE_CREATOR
                 RightDoorLeave_label.Visible = true;
                 equals_label.Visible = true;
                 DoorLeavesSum_label.Visible = true;
-                SecondDoorLeave_textBox.Visible = true;
-                DoorLeavesSum_textBox.Visible = true;
+                SecondDoorLeave_comboBox.Visible = true;
+                DoorLeavesSum_comboBox.Visible = true;
                 DoorOpensToLeft_checkBox.Visible = false;
             }
         }
+
 
         private async void ReCalcDoorSizes()
         {
             await Task.Delay(1000);
 
-            RoundValueInComboBox(FirstDoorLeave_textBox);
-            RoundValueInComboBox(SecondDoorLeave_textBox);
-            RoundValueInComboBox(DoorLeaveHight_textBox);
-            RoundValueInComboBox(DoorTransom_textBox);
+            RoundValueInComboBox(FirstDoorLeave_comboBox);
+            RoundValueInComboBox(SecondDoorLeave_comboBox);
+            RoundValueInComboBox(DoorLeaveHight_comboBox);
+            RoundValueInComboBox(DoorTransom_comboBox);
 
-            int firstLeave = int.Parse(FirstDoorLeave_textBox.Text);
-            int secondLeave = int.Parse(SecondDoorLeave_textBox.Text);
+            int firstLeave = int.Parse(FirstDoorLeave_comboBox.Text);
+            int secondLeave = int.Parse(SecondDoorLeave_comboBox.Text);
 
-            DoorLeavesSum_textBox.Text = (firstLeave + secondLeave).ToString();
-            DoorLeavesSum_textBox.Refresh();
+            DoorLeavesSum_comboBox.Text = (firstLeave + secondLeave).ToString();
+            DoorLeavesSum_comboBox.Refresh();
         }
 
         private void RoundValueInComboBox(System.Windows.Forms.Control control)
@@ -249,16 +303,16 @@ namespace DOOR_TYPE_CREATOR
             _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_oneLeaveDoor);
             else _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_twoLeaveDoor);
 
-            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Length(GetValueFromBox(FirstDoorLeave_textBox));
-            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Hight(GetValueFromBox(DoorLeaveHight_textBox));
+            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Length(GetValueFromBox(FirstDoorLeave_comboBox));
+            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Hight(GetValueFromBox(DoorLeaveHight_comboBox));
 
-            _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_textBox));
+            _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_comboBox));
             _doors[DoorTypeCmBoxSelectedIndex].SetDoorsill(Doorsill_checkBox.Checked);
 
             if (twoDoorLeave_radioButton.Checked)
             {
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(SecondDoorLeave_textBox));
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Hight(GetValueFromBox(DoorLeaveHight_textBox));
+                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(SecondDoorLeave_comboBox));
+                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Hight(GetValueFromBox(DoorLeaveHight_comboBox));
             }
             else
             {

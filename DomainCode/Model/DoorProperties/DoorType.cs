@@ -24,10 +24,13 @@ namespace DOOR_TYPE_CREATOR
         PVC,
 
         [Description("Стальные противопожарные по ГОСТ Р 57327-2016")]
-        FR1,
+        STEEL_FR_GOST,
 
-        [Description("Металлические противопожарные индивидуального изготовления + с W")]
-        FR2
+        [Description("Стальные противопожарные индивидуального изготовления")]
+        STEEL_FR_INDIVIDUAL,
+
+        [Description("Алюминиевые противопожарные индивидуального изготовления")]
+        ALUM_FR_INDIVIDUAL
     }
 
 

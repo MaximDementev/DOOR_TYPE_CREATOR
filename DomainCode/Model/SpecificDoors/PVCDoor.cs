@@ -11,6 +11,7 @@ namespace DOOR_TYPE_CREATOR
         #region Private Field
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.STEEL;
+        public static int _doorFrameLength = 50;
         #endregion
 
         #region Public Field
@@ -126,6 +127,8 @@ namespace DOOR_TYPE_CREATOR
             {
                 if (DoorOpensToLeft)
                     return "Налево";
+                if (DoorLeave1.Length == DoorLeave2.Length)
+                    return "";
                 return "Направо";
 
             }
@@ -142,7 +145,7 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
-        public int DoorFrameLength { get; private set; }
+        public int DoorFrameLength { get; private set; } = _doorFrameLength;
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
@@ -204,20 +207,19 @@ namespace DOOR_TYPE_CREATOR
 
             //-------- размеры ------------------
 
-            //if (DoorLeave1.Length != DoorLeave2.Length)
-            //{
-            //    int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-            //    typeName += $"_{DoorLength}({maxLeaveLength})х{DoorHight}({TransomHight})";
-            //}
-            ////else 
-            //typeName += "_" + DoorLength.ToString();
-            //typeName += "х" + DoorHight.ToString();
+            typeName += $"_{_doorLength}";
+            if (DoorLeave1.Length != DoorLeave2.Length && DoorLeave2.Length > 0)
+            {
+                int maxLeaveLength = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
+                typeName += $"({maxLeaveLength})";
+            }
+            typeName += $"х{DoorHight.ToString()}";
+            if (TransomHight != 0) typeName += $"({TransomHight})";
 
             //------------ направление открывания -------------
             if (DoorLeave2.Length == 0)
             {
-                if (DoorOpensToLeft)
-                    typeName += "_Л";
+                if (DoorOpensToLeft) typeName += "_Л";
                 else typeName += "_Пр";
             }
             else
@@ -227,18 +229,17 @@ namespace DOOR_TYPE_CREATOR
             }
 
             // ----------- порог ------------
-            if (Doorsill)
-            {
-                typeName += "_Прг";
-            }
-            else
-            {
-                typeName += "_Бпр";
-            }
+            if (Doorsill) typeName += "_Прг"; 
+            else typeName += "_Бпр";
+
+            //---------- взломоустойчивость   --------------
+            if (BurglarResistant) typeName += "_ВУ";
 
             //---------- остекленность --------------
             typeName += $"_{EnumExtensions.GetEnumDescription(DesignExecution)}";
 
+            // ----------- фрамуга ------------
+            if (TransomHight != 0) typeName += "_Ф";
 
             return typeName;
         }
@@ -251,48 +252,47 @@ namespace DOOR_TYPE_CREATOR
             name = EnumExtensions.GetEnumDescription(PVCDoorPurpose);
 
             // ----------- по способу открывания ------------
-            name += "_Р";
+            name += " Р";
 
 
             // ----------- количество полотен ------------
-            if (DoorLeave2.Length == 0) name += "_Оп";
-            else name += "_Дп";
+            if (DoorLeave2.Length == 0) name += " Оп";
+            else name += " Дп";
 
             //------------ направление открывания -------------
             if (DoorLeave2.Length == 0)
             {
-                if (DoorOpensToLeft) name += "_Л";
-                else name += "_Пр";
+                if (DoorOpensToLeft) name += " Л";
+                else name += " Пр";
             }
             else
             {
-                if (DoorLeave1.Length > DoorLeave2.Length) name += "_Л";
-                if (DoorLeave1.Length < DoorLeave2.Length) name += "_Пр";
+                if (DoorLeave1.Length > DoorLeave2.Length) name += " Л";
+                if (DoorLeave1.Length < DoorLeave2.Length) name += " Пр";
             }
 
             // ----------- порог ------------
-            if (Doorsill) name += "_П";
-            else name += "_Брг";
+            if (Doorsill) name += " П";
+            else name += " Брг";
 
             //---------- наличие фрамуги   --------------
-            if (TransomHight != 0) name += "_Ф";
+            if (TransomHight != 0) name += " Ф";
 
             // --------- способы открывания дверей ------------
-            name += "_Р";
+            name += " Р";
 
             //---------- размер проема --------------
-            name += $"_{DoorHight}х{_doorLength}";
-
-
-            //---------- _главная створка {max} мм  --------------
+            name += $" {DoorHight}х{_doorLength}";
+            
+            //---------- , главная створка {max} мм  --------------
             if (DoorLeave2.Length != 0)
             {
                 int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-                name += $"_главная створка {max} мм ";
+                name += $", главная створка {max} мм";
             }
 
-            //---------- _высота фрамуги {DoorTransomHight} мм   --------------
-            if (TransomHight != 0) name += $"_высота фрамуги {TransomHight} мм ";
+            //---------- , высота фрамуги {DoorTransomHight} мм   --------------
+            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм";
 
             return name;
         }
@@ -348,29 +348,24 @@ namespace DOOR_TYPE_CREATOR
 
         private void ReCalcSize()
         {
-            DoorFrameLength = 30;
-
             int transom = 0;
-            if (TransomHight > 0)
-            { transom = TransomHight + DoorFrameLength; }
+            if (TransomHight > 0 )transom = TransomHight + _doorFrameLength;
 
             //------------------ InstalGap ----------------------
-            decimal tempDoorLength = 2 * DoorFrameLength + DoorLeave1.Length
+            decimal tempDoorLength = 2 * _doorFrameLength + DoorLeave1.Length
                 + DoorLeave2.Length + 2 * 20;
             tempDoorLength = Math.Ceiling(tempDoorLength / 50) * 50;
 
-            decimal tempDoorHight = DoorLeave1.Hight + DoorFrameLength + transom + 20;
+            decimal tempDoorHight = DoorLeave1.Hight + _doorFrameLength + transom + 20;
             tempDoorHight = Math.Ceiling(tempDoorHight / 50) * 50;
 
-            InstalGapLength = (int)(tempDoorLength - (2 * DoorFrameLength + DoorLeave1.Length
+            InstalGapLength = (int)(tempDoorLength - (2 * _doorFrameLength + DoorLeave1.Length
                 + DoorLeave2.Length)) / 2;
-            InstalGapHight = (int)(tempDoorHight - (DoorLeave1.Hight + DoorFrameLength + transom));
+            InstalGapHight = (int)(tempDoorHight - (DoorLeave1.Hight + _doorFrameLength + transom));
             //---------------------------------------------------
 
-            _doorLength = 2 * DoorFrameLength + DoorLeave1.Length + DoorLeave2.Length + 2 * InstalGapLength;
-            DoorHight = DoorLeave1.Hight + DoorFrameLength + transom + InstalGapHight;
-
-            Symbol_Name = GetSymbolName();
+            _doorLength = 2 * _doorFrameLength + DoorLeave1.Length + DoorLeave2.Length + 2 * InstalGapLength;
+            DoorHight = DoorLeave1.Hight + _doorFrameLength + transom + InstalGapHight;
         }
 
     }
