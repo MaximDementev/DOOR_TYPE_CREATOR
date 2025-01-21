@@ -17,7 +17,6 @@ namespace DOOR_TYPE_CREATOR
         public int InstalGapHight { get;}
         #endregion
 
-
         // --------------- Main Properties -----------
 
         public BuiltInCategory GetBuiltInCategory();

@@ -67,6 +67,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Application.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance_SteelGost.cs" />
     <Compile Include="DomainCode\Model\IDoor.cs" />
