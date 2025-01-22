@@ -2,10 +2,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using static Autodesk.Internal.Windows.SwfMediaPlayer;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -14,18 +10,35 @@ namespace DOOR_TYPE_CREATOR
 
     public class DOOR_TYPE_CREATOR : IExternalCommand
     {
-        public static ExternalCommandData currentCommandData { get; private set; }
-        public static Autodesk.Revit.DB.Document doc { get; set; }
+        #region Private Fields
+        private Document _doc;
+        #endregion
 
-        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        //------------------------- Methods -----------------------------------------------------
+
+        public Result Execute(ExternalCommandData commandData, 
+            ref string message, ElementSet elements)
         {
-            currentCommandData = commandData;
-            doc = commandData.Application.ActiveUIDocument.Document;
-            NewDoorTypeForm.Instance.Show();
+            _doc = commandData.Application.ActiveUIDocument.Document;
+
+            NewSymbolCommand_EventHandler newSymbolCommand_eventHandler 
+                = new NewSymbolCommand_EventHandler();
+            newSymbolCommand_eventHandler.Initialize();
+
+            try
+            {
+                NewDoorTypeForm newDoorTypeForm
+                    = new NewDoorTypeForm(_doc, newSymbolCommand_eventHandler);
+                newDoorTypeForm.Show();
+            }
+            catch (Exception ex) 
+            {
+                TaskDialog.Show("Ошибка", ex.Message);
+            }
+            
 
             return Result.Succeeded;
         }
-
     }
 }
 

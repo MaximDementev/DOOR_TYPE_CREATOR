@@ -39,6 +39,7 @@
       <SpecificVersion>False</SpecificVersion>
       <Private>False</Private>
     </Reference>
+    <Reference Include="PresentationCore" />
     <Reference Include="RevitAPI, Version=22.0.0.0, Culture=neutral, processorArchitecture=AMD64">
       <HintPath>packages\Revit_All_Main_Versions_API_x64.2022.0.0\lib\net48\RevitAPI.dll</HintPath>
       <SpecificVersion>False</SpecificVersion>
@@ -66,16 +67,24 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="DomainCode\Fabric\ObjectFactory.cs" />
-    <Compile Include="DomainCode\Model\FireResistance.cs" />
-    <Compile Include="DomainCode\Model\IFamily.cs" />
-    <Compile Include="FamilyHandler\DoorFamilyHandler.cs" />
-    <Compile Include="FamilyHandler\IFamilyHandler.cs" />
+    <Compile Include="Application.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\FireResistance.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\FireResistance_SteelGost.cs" />
+    <Compile Include="DomainCode\Model\IDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\AlumDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Alum_FireResistDoor_Individual.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Steel_FireResistDoor_Individual.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\Steel_FireResistDoor_GOST.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\PVCDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\SteelDoor.cs" />
+    <Compile Include="DomainCode\Model\SpecificDoors\WoodDoor.cs" />
+    <Compile Include="DomainCode\Util\BoolTypeConverter.cs" />
+    <Compile Include="DomainCode\Util\EnumExtention.cs" />
+    <Compile Include="FamilyHandler\FamilyParamHandler.cs" />
+    <Compile Include="FamilyHandler\NewSymbolCommand_EventHandler.cs" />
     <Compile Include="DOOR_TYPE_CREATOR.cs" />
-    <Compile Include="DomainCode\Model\Door.cs" />
-    <Compile Include="DomainCode\Model\DoorLeave.cs" />
-    <Compile Include="DomainCode\Model\DoorType.cs" />
-    <Compile Include="GUI\BoolTypeConverter.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\DoorLeave.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\DoorType.cs" />
     <Compile Include="GUI\NewDoorTypeForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -88,13 +97,10 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="Servises\FamilyService\FamilyServise.cs" />
-    <Compile Include="Servises\FamilyService\IFamilyService.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
     <EmbeddedResource Include="GUI\NewDoorTypeForm.resx">
       <DependentUpon>NewDoorTypeForm.cs</DependentUpon>
