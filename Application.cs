@@ -1,8 +1,10 @@
 ﻿using Autodesk.Revit.UI;
+
 using System.IO;
 using System.Reflection;
 using System.Windows.Media.Imaging;
 using System;
+using System.Linq;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -14,16 +16,27 @@ namespace DOOR_TYPE_CREATOR
                    iconsDirectoryPath = Path.GetDirectoryName(assemblyLocation) + @"\icons\";
 
             string tabName = "KRGP";
+            string panelName = "Архитектура";
+            string ribbonName = "Двери";
 
-            application.CreateRibbonTab(tabName);
+
+            try
+            {
+                application.CreateRibbonTab(tabName);
+            }
+            catch { }
 
             #region 1. Архитектура
             {
-                RibbonPanel panel = application.CreateRibbonPanel(tabName, "Архитектура");
-
-                panel.AddItem(new PushButtonData(nameof(DOOR_TYPE_CREATOR), "Двери", assemblyLocation, typeof(DOOR_TYPE_CREATOR).FullName)
+                RibbonPanel panel = application.GetRibbonPanels(tabName).Where(p => p.Name == panelName).FirstOrDefault();
+                if (panel == null)
                 {
-                    LargeImage = new BitmapImage(new Uri(iconsDirectoryPath + "green.png"))
+                    panel = application.CreateRibbonPanel(tabName, panelName);
+                }
+
+                panel.AddItem(new PushButtonData(nameof(DOOR_TYPE_CREATOR), ribbonName, assemblyLocation, typeof(DOOR_TYPE_CREATOR).FullName)
+                {
+                    LargeImage = new BitmapImage(new Uri(iconsDirectoryPath + "DOOR_TYPE_CREATOR.png"))
                 });
             }
             #endregion
