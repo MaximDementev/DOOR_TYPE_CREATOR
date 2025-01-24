@@ -40,8 +40,6 @@
             this.DoorLeaveHight_label = new System.Windows.Forms.Label();
             this.DoorTransom_label = new System.Windows.Forms.Label();
             this.Doorsill_checkBox = new System.Windows.Forms.CheckBox();
-            this.Rounding_comboBox = new System.Windows.Forms.ComboBox();
-            this.Rounding_label = new System.Windows.Forms.Label();
             this.DoorOpensToLeft_checkBox = new System.Windows.Forms.CheckBox();
             this.Door_propertyGrid = new System.Windows.Forms.PropertyGrid();
             this.NewType_button = new System.Windows.Forms.Button();
@@ -164,25 +162,6 @@
             this.Doorsill_checkBox.Text = "Порог";
             this.Doorsill_checkBox.UseVisualStyleBackColor = true;
             // 
-            // Rounding_comboBox
-            // 
-            this.Rounding_comboBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.Rounding_comboBox.FormattingEnabled = true;
-            this.Rounding_comboBox.Location = new System.Drawing.Point(1106, 12);
-            this.Rounding_comboBox.Name = "Rounding_comboBox";
-            this.Rounding_comboBox.Size = new System.Drawing.Size(121, 21);
-            this.Rounding_comboBox.TabIndex = 19;
-            // 
-            // Rounding_label
-            // 
-            this.Rounding_label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.Rounding_label.AutoSize = true;
-            this.Rounding_label.Location = new System.Drawing.Point(1018, 17);
-            this.Rounding_label.Name = "Rounding_label";
-            this.Rounding_label.Size = new System.Drawing.Size(82, 13);
-            this.Rounding_label.TabIndex = 20;
-            this.Rounding_label.Text = "Округление до";
-            // 
             // DoorOpensToLeft_checkBox
             // 
             this.DoorOpensToLeft_checkBox.AutoSize = true;
@@ -268,8 +247,6 @@
             this.Controls.Add(this.NewType_button);
             this.Controls.Add(this.Door_propertyGrid);
             this.Controls.Add(this.DoorOpensToLeft_checkBox);
-            this.Controls.Add(this.Rounding_label);
-            this.Controls.Add(this.Rounding_comboBox);
             this.Controls.Add(this.Doorsill_checkBox);
             this.Controls.Add(this.DoorTransom_label);
             this.Controls.Add(this.DoorLeaveHight_label);
@@ -305,8 +282,6 @@
         private System.Windows.Forms.Label DoorLeaveHight_label;
         private System.Windows.Forms.Label DoorTransom_label;
         private System.Windows.Forms.CheckBox Doorsill_checkBox;
-        private System.Windows.Forms.ComboBox Rounding_comboBox;
-        private System.Windows.Forms.Label Rounding_label;
         private System.Windows.Forms.CheckBox DoorOpensToLeft_checkBox;
         private System.Windows.Forms.PropertyGrid Door_propertyGrid;
         private System.Windows.Forms.Button NewType_button;

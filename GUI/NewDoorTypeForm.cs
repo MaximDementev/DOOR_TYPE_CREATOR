@@ -23,7 +23,7 @@ namespace DOOR_TYPE_CREATOR
         private Family _oneLeaveDoor;
         private Family _twoLeaveDoor;
 
-        //ограничения размеров
+        //комбобоксы
         private static int _minDoorTransomHight = 200;
         private static int _maxDoorTransomHight = 600;
         private static int _DoorTransomHightStep = 50;
@@ -40,6 +40,9 @@ namespace DOOR_TYPE_CREATOR
         private static int _maxDoorLeavesLength = 2000;
         private static int _DoorLeavesLengthStep = 100;
 
+        public static Dictionary<ComboBox, DefineCombobox> ComboboxesDict = new Dictionary<ComboBox, DefineCombobox>();
+
+        //типы дверей
         private static IDoor[] _doors = 
             [
             new SteelDoor(), 
@@ -72,27 +75,23 @@ namespace DOOR_TYPE_CREATOR
             UpdateDoorFields();
             UpdatePropertyGrid();
         }
-
-        private static List<int> CreateList(int start, int finish, int step)
-        {
-            List<int> list = new List<int>();
-            for (int i = start; i <= finish; i += step)
-            { 
-                list.Add(i);
-            }
-            return list;
-        }
+                
         private void InitComboBoxes()
         {
             DoorType_comboBox.DataSource = Enum.GetValues(typeof(DoorType));
             DoorType_comboBox.SelectedIndex = DoorTypeCmBoxSelectedIndex;
             DoorType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-
-            FirstDoorLeave_comboBox.DataSource = CreateList(_minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
-            SecondDoorLeave_comboBox.DataSource = CreateList(_minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
-            DoorLeavesSum_comboBox.DataSource = CreateList(_minDoorLeavesLength, _maxDoorLeavesLength, _DoorLeavesLengthStep);
-            DoorLeaveHight_comboBox.DataSource = CreateList(_minDoorLeaveHight, _maxDoorLeaveHight, _DoorLeaveHightStep);
-            DoorTransom_comboBox.DataSource = CreateList(_minDoorTransomHight, _maxDoorTransomHight, _DoorTransomHightStep);
+                        
+            DefineCombobox define_FirstDoorLeave_comboBox = new DefineCombobox
+                (FirstDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
+            DefineCombobox define_SecondDoorLeave_comboBox = new DefineCombobox
+                (SecondDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength, _DoorLeaveLengthStep);
+            DefineCombobox define_DoorLeavesSum_comboBox = new DefineCombobox
+                (DoorLeavesSum_comboBox, _minDoorLeavesLength, _maxDoorLeavesLength, _DoorLeavesLengthStep);
+            DefineCombobox define_DoorLeaveHight_comboBox = new DefineCombobox
+                (DoorLeaveHight_comboBox, _minDoorLeaveHight, _maxDoorLeaveHight, _DoorLeaveHightStep);
+            DefineCombobox define_DoorTransom_comboBox = new DefineCombobox
+                (DoorTransom_comboBox, _minDoorTransomHight, _maxDoorTransomHight, _DoorTransomHightStep);
 
             DoorType_comboBox.DropDownWidth = 400;
 
@@ -111,7 +110,6 @@ namespace DOOR_TYPE_CREATOR
             DoorLeavesSum_comboBox.Text = "1600";
             DoorLeaveHight_comboBox.Text = "2200";
             DoorTransom_comboBox.Text = "0";
-            Rounding_comboBox.Text = "5";
         }
         private void FindDoorFamilies()
         {
@@ -146,8 +144,6 @@ namespace DOOR_TYPE_CREATOR
             SecondDoorLeave_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
             DoorLeaveHight_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
             DoorTransom_comboBox.TextChanged += DoorLeaveSizesAndTransomSize_changed;
-
-            Rounding_comboBox.TextChanged += RoundingCheck;
         }
         
         #endregion
@@ -210,18 +206,6 @@ namespace DOOR_TYPE_CREATOR
             UpdatePropertyGrid();
         }
 
-        private void RoundingCheck(object sender, EventArgs e)
-        {
-            if (String.IsNullOrEmpty(Rounding_comboBox.Text) ||
-                !Rounding_comboBox.Text.All(char.IsDigit) ||
-                Rounding_comboBox.Text == "0")
-            { Rounding_comboBox.Text = "1"; }
-            double value = int.Parse(Rounding_comboBox.Text);
-            double step = 1;
-            value = Math.Floor(value / step) * step;
-            ReCalcDoorSizes();
-        }
-
 
         // private eventsMethods
 
@@ -267,18 +251,19 @@ namespace DOOR_TYPE_CREATOR
             DoorLeavesSum_comboBox.Refresh();
         }
 
-        private void RoundValueInComboBox(System.Windows.Forms.Control control)
+        private void RoundValueInComboBox(ComboBox control)
         {
-            if (control == Rounding_comboBox)
-                return;
-
-            if (String.IsNullOrEmpty(control.Text) ||
-                !control.Text.All(char.IsDigit))
-            { control.Text = "0"; }
+            DefineCombobox define = ComboboxesDict[control];
+            int start = define.Start;
+            int finish = define.Finish;
+            int step = define.Step;
 
             double value = GetValueFromBox(control);
 
-            double step = int.Parse(Rounding_comboBox.Text);
+            if (String.IsNullOrEmpty(control.Text) || !control.Text.All(char.IsDigit) || value < start)
+            control.Text = start.ToString();
+
+            if ( value > finish) control.Text = finish.ToString();
 
             value = Math.Floor(value / step) * step;
 
@@ -330,5 +315,35 @@ namespace DOOR_TYPE_CREATOR
             Door_propertyGrid.Refresh();
         }
 
+    }
+
+
+    public class DefineCombobox
+    {
+        private System.Windows.Forms.Control _control;
+        public int Start = 0;
+        public int Finish = 1000;
+        public int Step = 5;
+
+        public DefineCombobox(ComboBox control, int start, int finish, int step)
+        {
+            Start = start;
+            Finish = finish;
+            Step = step;
+
+            _control = control;
+            control.DataSource = CreateList(start, finish, step);            
+            NewDoorTypeForm.ComboboxesDict.Add(control, this);
+        }
+
+        private static List<int> CreateList(int start, int finish, int step)
+        {
+            List<int> list = new List<int>();
+            for (int i = start; i <= finish; i += step)
+            {
+                list.Add(i);
+            }
+            return list;
+        }
     }
 }
