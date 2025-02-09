@@ -4,8 +4,19 @@ using System.Reflection;
 
 namespace DOOR_TYPE_CREATOR
 {
+    /// <summary>
+    /// Предоставляет метод-расширение для получения описания (атрибута <see cref="DescriptionAttribute"/>) из значения перечисления.
+    /// </summary>
     public static class EnumExtensions
     {
+        /// <summary>
+        /// Возвращает описание, заданное атрибутом <see cref="DescriptionAttribute"/> для указанного значения перечисления.
+        /// </summary>
+        /// <param name="value">Значение перечисления, для которого требуется получить описание.</param>
+        /// <returns>
+        /// Строковое описание из атрибута <see cref="DescriptionAttribute"/>, если он присутствует; 
+        /// в противном случае — строковое представление значения перечисления.
+        /// </returns>
         public static string GetEnumDescription(Enum value)
         {
             Type enumType = value.GetType();

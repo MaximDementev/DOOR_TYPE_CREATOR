@@ -58,13 +58,18 @@ namespace DOOR_TYPE_CREATOR
 
         [Category("3) Основные параметры")]
         [DisplayName("ADSK_Предел огнестойкости")]
-        [Description("ГОСТ, ТУ, СТО и др.")]
-        public FireResistance FireResistance { get; set; }
+        [Description("Параметры E, I, S обозначают предельные состояния двери по огнестойкости и дымогазонепроницаемости:\n" +
+            "E - потеря целостности в результате образования в конструкциях сквозных трещин или отверстий, через которые на необогреваемую поверхность проникают продукты горения или пламя;\n" +
+            "I - потеря теплоизолирующей способности вследствие повышения температуры на необогреваемой поверхности конструкции до предельных для данной конструкции значений;\n" +
+            "S - потеря дымогазонепроницаемости вследствие уменьшения сопротивления дымогазопроницанию ниже минимально допустимого значения (за исключением дверей с остеклением более 25%);\n" +
+            "W – потеря теплоизолирующей способности для стекла.\n" +
+            "       Примеры\n \"E 60\" - предел огнестойкости 60 мин по потере несущей способности\n" +
+            "\"EI 30\" - предел огнестойкости по потере целостности и теплоизолирующей способности независимо от того, какое из двух предельных состояний наступило ранее.")]
+        public FireResistance_Alum FireResistance { get; set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
         public FireResistDoorPurpose_Alum_Individual FireResistDoorPurpose { get; set; }
-
         #endregion
 
         #region SIZE
@@ -91,29 +96,6 @@ namespace DOOR_TYPE_CREATOR
         [Browsable(true)]
         public int DoorHight { get; private set; }
 
-        [Category("4) Основные размеры")]
-        [DisplayName("Длина коробки")]
-        [Description("Суммарная длина полотен и толщин рам")]
-        public int FrameLength
-        {
-            get
-            {
-                ReCalcSize();
-                return _frameLength;
-            }
-            private set
-            {
-                _frameLength = value;
-            }
-        }
-        private int _frameLength;
-
-        [Category("4) Основные размеры")]
-        [DisplayName("Высота коробки")]
-        [Description("Суммарная высота полотен, фрамуги и толщин рам")]
-        [Browsable(true)]
-        public int FrameHight { get; private set; }
-
         [Browsable(false)]
         public DoorLeave DoorLeave1 { get; set; } = new DoorLeave();
 
@@ -137,10 +119,17 @@ namespace DOOR_TYPE_CREATOR
         {
             get
             {
-                if (DoorOpensToLeft)
-                    return "Налево";
+                if (DoorLeave2.Length == 0)
+                {
+                    if (DoorOpensToLeft)
+                        return "Налево";
+                    else return "Направо";
+                }
+
                 if (DoorLeave1.Length == DoorLeave2.Length)
                     return "";
+                if (DoorLeave1.Length > DoorLeave2.Length)
+                    return "Налево";
                 return "Направо";
 
             }
@@ -150,7 +139,6 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные данные")]
         [DisplayName("Порог")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool Doorsill { get; set; } = false;
 
@@ -222,8 +210,11 @@ namespace DOOR_TYPE_CREATOR
                 if (DoorLeave1.Length < DoorLeave2.Length) typeName += "_Пр";
             }
 
-            //------------ огнестойкость ----------------------
-            typeName += $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            // ----------- предел огнестойкости ------------
+            string fireR = $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            fireR = fireR.Replace("(W)", "W");
+            if (FireResistDoorPurpose == FireResistDoorPurpose_Alum_Individual.DPS) fireR = fireR.Replace("W", "");
+            typeName += fireR;
 
             // ----------- порог ------------
             if (Doorsill) typeName += "_Прг"; 
@@ -255,6 +246,7 @@ namespace DOOR_TYPE_CREATOR
             // ----------- назначение двери ------------
             name = EnumExtensions.GetEnumDescription(FireResistDoorPurpose);
 
+
             // ----------- количество полотен ------------
             if (DoorLeave2.Length == 0) name += " однопольная";            
             else name += " двупольная";
@@ -271,10 +263,13 @@ namespace DOOR_TYPE_CREATOR
             }
 
             // ----------- предел огнестойкости ------------
-            name += $" {EnumExtensions.GetEnumDescription(FireResistance)}";
+            string fireR = $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            fireR = fireR.Replace("(W)", "W");
+            if (FireResistDoorPurpose == FireResistDoorPurpose_Alum_Individual.DPS) fireR = fireR.Replace("W", "");
+            name += fireR;
 
-            //---------- размер коробки --------------
-            name += $" {FrameHight}х{_frameLength}";
+            //---------- размер проема --------------
+            name += $" {DoorHight}х{_doorLength}";
 
             //---------- , главная створка {max} мм  --------------
             if (DoorLeave2.Length != 0)
@@ -361,7 +356,6 @@ namespace DOOR_TYPE_CREATOR
             _doorLength = 2 * _doorFrameLength + DoorLeave1.Length + DoorLeave2.Length + 2 * InstalGapLength;
             DoorHight = DoorLeave1.Hight + _doorFrameLength + transom + InstalGapHight;
         }
-
     }
 
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]

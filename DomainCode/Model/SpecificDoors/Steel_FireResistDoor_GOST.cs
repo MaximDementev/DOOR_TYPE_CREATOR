@@ -2,6 +2,9 @@
 
 using System;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Windows.Media;
+using System.Xml.Linq;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -58,7 +61,13 @@ namespace DOOR_TYPE_CREATOR
 
         [Category("3) Основные параметры")]
         [DisplayName("ADSK_Предел огнестойкости")]
-        [Description("ГОСТ, ТУ, СТО и др.")]
+        [Description("Параметры E, I, S обозначают предельные состояния двери по огнестойкости и дымогазонепроницаемости:\n" +
+            "E - потеря целостности в результате образования в конструкциях сквозных трещин или отверстий, через которые на необогреваемую поверхность проникают продукты горения или пламя;\n" +
+            "I - потеря теплоизолирующей способности вследствие повышения температуры на необогреваемой поверхности конструкции до предельных для данной конструкции значений;\n" +
+            "S - потеря дымогазонепроницаемости вследствие уменьшения сопротивления дымогазопроницанию ниже минимально допустимого значения (за исключением дверей с остеклением более 25%).\n" +
+            "       Примеры\n \"E 60\" - предел огнестойкости 60 мин по потере несущей способности\n" +
+            "\"EI 30\" - предел огнестойкости по потере целостности и теплоизолирующей способности независимо от того, какое из двух предельных состояний наступило ранее.")]
+        [Browsable(true)]
         public FireResistance_SteelGost FireResistance { get; set; }
 
         [Category("3) Основные параметры")]
@@ -139,10 +148,17 @@ namespace DOOR_TYPE_CREATOR
         {
             get
             {
-                if (DoorOpensToLeft)
-                    return "Налево";
+                if (DoorLeave2.Length == 0)
+                {
+                    if (DoorOpensToLeft)
+                        return "Налево";
+                    else return "Направо";
+                }
+
                 if (DoorLeave1.Length == DoorLeave2.Length)
                     return "";
+                if (DoorLeave1.Length > DoorLeave2.Length)
+                    return "Налево";
                 return "Направо";
 
             }
@@ -152,7 +168,6 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные данные")]
         [DisplayName("Порог")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool Doorsill { get; set; } = false;
 
@@ -225,7 +240,9 @@ namespace DOOR_TYPE_CREATOR
             }
 
             //------------ огнестойкость ----------------------
-            typeName += $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            string fireR = $"_{EnumExtensions.GetEnumDescription(FireResistance)}";
+            fireR = fireR.Replace("(S)", "S");
+            typeName += fireR;
 
             // ----------- порог ------------
             if (Doorsill)  typeName += "_Прг"; 
@@ -277,7 +294,9 @@ namespace DOOR_TYPE_CREATOR
             name += $" {FrameHight}-{_frameLength}";
 
             // ----------- предел огнестойкости ------------
-            name += $" {EnumExtensions.GetEnumDescription(FireResistance)}";
+            string fireR = $" {EnumExtensions.GetEnumDescription(FireResistance)}";
+            fireR = fireR.Replace("(S)", "S");
+            name += fireR;
 
             //---------- , главная створка {max} мм  --------------
             if (DoorLeave2.Length != 0)

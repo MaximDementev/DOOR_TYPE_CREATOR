@@ -166,10 +166,17 @@ namespace DOOR_TYPE_CREATOR
         {
             get
             {
-                if (DoorOpensToLeft)
-                    return "Налево";
+                if (DoorLeave2.Length == 0)
+                {
+                    if (DoorOpensToLeft)
+                        return "Налево";
+                    else return "Направо";
+                }
+
                 if (DoorLeave1.Length == DoorLeave2.Length)
                     return "";
+                if (DoorLeave1.Length > DoorLeave2.Length)
+                    return "Налево";
                 return "Направо";
 
             }
@@ -179,7 +186,6 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные данные")]
         [DisplayName("Порог")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool Doorsill { get; set; } = false;
 
@@ -280,6 +286,14 @@ namespace DOOR_TYPE_CREATOR
             //---------- взломоустойчивость   --------------
             if (BurglarResistant) typeName += "_ВУ";
 
+            //---------- остекленность --------------
+            if (GlassedDoor) typeName += "_О";
+            else typeName += "_Г";
+
+            // ----------- фрамуга ------------
+            if (TransomHight != 0) typeName += "_Ф";
+
+
             //---------- открываемость в помещение   --------------
             switch (openingToRoom)
             {
@@ -292,13 +306,6 @@ namespace DOOR_TYPE_CREATOR
                 default:
                     break;
             }
-
-            //---------- остекленность --------------
-            if (GlassedDoor) typeName += "_О";
-            else typeName += "_Г";
-
-            // ----------- фрамуга ------------
-            if (TransomHight != 0) typeName += "_Ф";
 
             return typeName;
         }
@@ -343,11 +350,11 @@ namespace DOOR_TYPE_CREATOR
             if (DoorLeave1.Length != DoorLeave2.Length && DoorLeave2.Length > 0)
             {
                 int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-                name += $", главная створка {max} мм ";
+                name += $", главная створка {max} мм";
             }
 
             //---------- , высота фрамуги {DoorTransomHight} мм   --------------
-            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм ";
+            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм";
             
 
             //---------- , остекленная   --------------

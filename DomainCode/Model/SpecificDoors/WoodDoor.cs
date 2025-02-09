@@ -2,6 +2,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Security.Cryptography;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -116,37 +117,35 @@ namespace DOOR_TYPE_CREATOR
         public string DoorOpensDirection
         {
             get
-            {                
-                if (DoorOpensToLeft)
-                    return "Налево";
+            {
+                if (DoorLeave2.Length == 0)
+                {
+                    if (DoorOpensToLeft)
+                        return "Налево";
+                    else return "Направо";
+                }
+
                 if (DoorLeave1.Length == DoorLeave2.Length)
                     return "";
+                if (DoorLeave1.Length > DoorLeave2.Length)
+                    return "Налево";
                 return "Направо";
 
             }
             private set;
         }
 
-        [Category("5) Дополнительные данные")]
-        [DisplayName("Порог")]
-        [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
-        [TypeConverter(typeof(BoolTypeConverter))]
+        [Browsable(false)]
         public bool Doorsill 
         { 
             get 
             { 
-                return _doorsill; 
-            } 
-            set
-            { 
-                if (!value)
-                _droppingDoorsill = false;
-                _doorsill = value;
+                if(DoorsillType == DoorsillType.WthD)
+                return false;
+                return true;
             }
+            set;
         }
-        private bool _doorsill = false;
-
 
         [Category("5) Дополнительные данные")]
         [DisplayName("Порог опускающийся")]
@@ -155,21 +154,8 @@ namespace DOOR_TYPE_CREATOR
             "обычного порога невозможна по техническим причинам или для учреждений в " +
             "которых необходимо обеспечить беспрепятственное передвижение инвалидным, " +
             "детским колясками и другому транспорту (например, больницы, медицинские и др.")]
-        [TypeConverter(typeof(BoolTypeConverter))]
         [Browsable (true)]
-        public bool DroppingDoorsill {
-            get
-            {
-                if(Doorsill) return _droppingDoorsill;
-                else return false;
-            }
-            set
-            {
-                if (Doorsill) _droppingDoorsill = value;
-                else _droppingDoorsill = false;
-            } 
-        } 
-        private bool _droppingDoorsill;
+        public DoorsillType DoorsillType { get; set; }
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
@@ -304,22 +290,35 @@ namespace DOOR_TYPE_CREATOR
             if (GlassedDoor)  name += " О";
             else name += " Г";
             // ----------- порог ------------
-            if (Doorsill)
+            
+            switch (DoorsillType)
             {
-                if(_droppingDoorsill) name += " По";
-                else name += " Пр";
+                case DoorsillType.RgD:
+                    {
+                        name += " Пр";
+                        break;
+                    }
+                case DoorsillType.DrD:
+                    {
+                        name += " По";
+                        break;
+                    }
+                default:
+                    {
+                        name += " ПрБ";
+                        break;
+                    }
             }
-            else name += " ПрБ";
 
             //---------- , главная створка {max} мм  --------------
             if (DoorLeave2.Length != 0)
             {
                 int max = Math.Max(DoorLeave1.Length, DoorLeave2.Length);
-                name += $", главная створка {max} мм ";
+                name += $", главная створка {max} мм";
             }
 
             //---------- , высота фрамуги {DoorTransomHight} мм   --------------
-            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм ";
+            if (TransomHight != 0) name += $", высота фрамуги {TransomHight} мм";
             
             //-----------------------------------------------------------------------------------
             return name;
@@ -412,6 +411,19 @@ namespace DOOR_TYPE_CREATOR
 
         [Description("ДС")]
         DS
+    }
+
+    [TypeConverter(typeof(EnumDescriptionTypeConverter))]
+    public enum DoorsillType
+    {
+        [Description("Без порога")]
+        WthD,
+
+        [Description("Обычный порог")]
+        RgD,
+
+        [Description("Опускающийся порог")]
+        DrD
     }
 
 }

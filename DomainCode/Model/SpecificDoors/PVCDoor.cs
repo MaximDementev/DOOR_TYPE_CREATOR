@@ -125,10 +125,17 @@ namespace DOOR_TYPE_CREATOR
         {
             get
             {
-                if (DoorOpensToLeft)
-                    return "Налево";
+                if (DoorLeave2.Length == 0)
+                {
+                    if (DoorOpensToLeft)
+                        return "Налево";
+                    else return "Направо";
+                }
+
                 if (DoorLeave1.Length == DoorLeave2.Length)
                     return "";
+                if (DoorLeave1.Length > DoorLeave2.Length)
+                    return "Налево";
                 return "Направо";
 
             }
@@ -138,7 +145,6 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные данные")]
         [DisplayName("Порог")]
         [Description("Тип данных - да/нет")]
-        [ReadOnly(true)]
         [TypeConverter(typeof(BoolTypeConverter))]
         public bool Doorsill { get; set; } = false;
 
@@ -232,14 +238,15 @@ namespace DOOR_TYPE_CREATOR
             if (Doorsill) typeName += "_Прг"; 
             else typeName += "_Бпр";
 
-            //---------- взломоустойчивость   --------------
-            if (BurglarResistant) typeName += "_ВУ";
 
             //---------- остекленность --------------
             typeName += $"_{EnumExtensions.GetEnumDescription(DesignExecution)}";
 
             // ----------- фрамуга ------------
             if (TransomHight != 0) typeName += "_Ф";
+
+            //---------- взломоустойчивость   --------------
+            if (BurglarResistant) typeName += "_ВУ";
 
             return typeName;
         }
