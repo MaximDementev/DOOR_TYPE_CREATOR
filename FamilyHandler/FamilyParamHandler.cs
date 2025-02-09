@@ -21,7 +21,7 @@ namespace DOOR_TYPE_CREATOR
             Dictionary<string, string> _resultDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                {"Полотно_Тип", "KRGP_Полотно : Без перекладины_Остекленное" },
+                {"Полотно_Тип", EnumExtensions.GetEnumDescription(door.GetLeaveType()) },
 
                 {"Полотно_Левое", door.DoorOpensToLeft.ToString() },
 
@@ -42,8 +42,8 @@ namespace DOOR_TYPE_CREATOR
             Dictionary<string, string> _resultDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                {"Полотно Левое_Тип", "KRGP_Полотно : Без перекладины_Остекленное" },
-                {"Полотно Правое_Тип", "KRGP_Полотно : Без перекладины_Остекленное" },
+                {"Полотно Левое_Тип", EnumExtensions.GetEnumDescription(door.GetLeaveType()) },
+                {"Полотно Правое_Тип", EnumExtensions.GetEnumDescription(door.GetLeaveType()) },
 
                 //размеры полотна
                 {"Полотно Правое_Ширина", door.DoorLeave2.Length.ToString() },
@@ -60,10 +60,12 @@ namespace DOOR_TYPE_CREATOR
 
         private static Dictionary<string, string> GeneralParams(IDoor door)
         {
+
+
             Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
-                {"Фрамуга_Тип", "KRGP_Фрамуга : С обрамлением" },
+                {"Фрамуга_Тип", EnumExtensions.GetEnumDescription(door.GetTransomType()) },
 
                 //текст
                 {"ADSK_Наименование", door.GetName() },

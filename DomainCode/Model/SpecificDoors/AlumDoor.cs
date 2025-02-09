@@ -302,6 +302,17 @@ namespace DOOR_TYPE_CREATOR
             return null;
         }
 
+        public TransomType GetTransomType()
+        {
+            return TransomType.Framed;
+        }
+
+        public LeaveType GetLeaveType()
+        {
+            if (DesignExecution == AlumDesignExecution.Glassed) return LeaveType.GlassedAndGlassed;
+            else if (DesignExecution == AlumDesignExecution.Combined) return LeaveType.GlassedAnsNoGlassed;
+            else return LeaveType.NoGlassedAndNoGlassed;
+        }
 
         #endregion
 

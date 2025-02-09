@@ -2,7 +2,6 @@
 
 using System;
 using System.ComponentModel;
-using System.Windows.Media;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -309,6 +308,17 @@ namespace DOOR_TYPE_CREATOR
         public string GetFireResistance()
         {
             return FireResistance.ToString();
+        }
+
+        public TransomType GetTransomType()
+        {
+            return TransomType.Framed;
+        }
+
+        public LeaveType GetLeaveType()
+        {
+            if (FireResistDoorPurpose == FireResistDoorPurpose_Steel_Individual.DPSO) return LeaveType.GlassedAndGlassed;
+            else return LeaveType.NoGlassedAndNoGlassed;
         }
 
         #endregion

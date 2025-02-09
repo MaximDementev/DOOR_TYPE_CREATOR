@@ -36,7 +36,6 @@ namespace DOOR_TYPE_CREATOR
             get { return _doorLeaveFamilyNameDict[DoorLeaveType]; }
         }
 
-
         private DoorLeaveType _doorLeaveType;        
         internal DoorLeaveType DoorLeaveType 
         {

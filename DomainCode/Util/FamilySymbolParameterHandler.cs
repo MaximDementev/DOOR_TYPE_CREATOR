@@ -63,14 +63,17 @@ namespace DOOR_TYPE_CREATOR
                         break;
                     }
 
-                case "FamilyType":
+                case "FamilyType": 
                     {
                         Document doc = familySymbol.Document;
-                        List<ElementId> vars = familySymbol.Family.GetFamilyTypeParameterValues(parameter.Id).ToList(); ;
-                        ElementId targetVar = vars.FirstOrDefault(var => Value == doc.GetElement(var).Name);
+                        List<ElementId> vars = familySymbol.Family.GetFamilyTypeParameterValues(parameter.Id).ToList();
+                        ElementId targetVar;
+                        targetVar = vars?.FirstOrDefault(var =>
+                        doc.GetElement(var).Name.Contains(Value)
+                        );
                         if (targetVar != null)
                             parameter.Set(targetVar);
-                        else throw new Exception("Не удалось заполнить параметр");
+                        else throw new Exception(ParameterName);
                         break;
                     }
                 default:

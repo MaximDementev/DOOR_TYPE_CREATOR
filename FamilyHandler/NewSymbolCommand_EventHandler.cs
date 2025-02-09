@@ -125,7 +125,10 @@ namespace DOOR_TYPE_CREATOR
 
                 uidoc.PromptForFamilyInstancePlacement(_newSymbol);
             }
-            catch (Exception ex) { }
+            catch (Exception ex) 
+            {
+                TaskDialog.Show("Ошибка", ex.Message);
+            }
             
         }
 
