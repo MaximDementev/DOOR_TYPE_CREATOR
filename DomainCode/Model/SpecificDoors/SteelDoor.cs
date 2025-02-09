@@ -1,5 +1,4 @@
 ﻿using Autodesk.Revit.DB;
-
 using System;
 using System.ComponentModel;
 
@@ -368,6 +367,17 @@ namespace DOOR_TYPE_CREATOR
         public string GetFireResistance()
         {
             return null;
+        }
+
+        public TransomType GetTransomType()
+        {
+            return TransomType.Framed;
+        }
+
+        public LeaveType GetLeaveType()
+        {
+            if (GlassedDoor) return LeaveType.GlassedAndGlassed;
+            else return LeaveType.NoGlassedAndNoGlassed;
         }
 
         #endregion

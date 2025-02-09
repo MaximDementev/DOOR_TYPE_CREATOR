@@ -78,6 +78,8 @@
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance_Alum.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance_SteelIndividual.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\FireResistance_SteelGost.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\LeaveType.cs" />
+    <Compile Include="DomainCode\Model\DoorProperties\TransomType.cs" />
     <Compile Include="DomainCode\Model\IDoor.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\AlumDoor.cs" />
     <Compile Include="DomainCode\Model\SpecificDoors\Alum_FireResistDoor_Individual.cs" />

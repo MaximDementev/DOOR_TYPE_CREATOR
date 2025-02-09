@@ -25,6 +25,9 @@ namespace DOOR_TYPE_CREATOR
         public string GetSymbolName();
         public string GetName();
         public string GetFireResistance();
+        public TransomType GetTransomType();
+        public LeaveType GetLeaveType();
+
 
         // --------------- Door Properties -----------
 
@@ -35,5 +38,6 @@ namespace DOOR_TYPE_CREATOR
         public void SetTransomHight(int value);
         public void SetDoorsill(bool value);
         public void SetOpensToLeft(bool value);
+        
     }
 }

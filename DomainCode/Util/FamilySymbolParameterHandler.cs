@@ -2,6 +2,8 @@
 using Autodesk.Revit.UI;
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -60,13 +62,18 @@ namespace DOOR_TYPE_CREATOR
 
                         break;
                     }
-                case "FamilyType":
+
+                case "FamilyType": 
                     {
-                        //try
-                        //{ElementId elementId = new ElementId(4840992);
-                        //    parameter.Set(elementId);
-                        //}
-                        //catch (Exception ex){ TaskDialog.Show("", ex.Message); }
+                        Document doc = familySymbol.Document;
+                        List<ElementId> vars = familySymbol.Family.GetFamilyTypeParameterValues(parameter.Id).ToList();
+                        ElementId targetVar;
+                        targetVar = vars?.FirstOrDefault(var =>
+                        doc.GetElement(var).Name.Contains(Value)
+                        );
+                        if (targetVar != null)
+                            parameter.Set(targetVar);
+                        else throw new Exception(ParameterName);
                         break;
                     }
                 default:

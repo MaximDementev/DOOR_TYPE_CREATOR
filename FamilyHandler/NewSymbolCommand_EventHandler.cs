@@ -81,6 +81,12 @@ namespace DOOR_TYPE_CREATOR
 
                         _newSymbol = _existSymbol.Duplicate(_newSymbolName) as FamilySymbol;
 
+                        if (!_newSymbol.IsActive)
+                        {
+                            _newSymbol.Activate();
+                            doc.Regenerate();
+                        }
+
                         string errors = null;
 
                         foreach (var paramAndValue in _symbolParamsAndValuesDict)
@@ -119,7 +125,10 @@ namespace DOOR_TYPE_CREATOR
 
                 uidoc.PromptForFamilyInstancePlacement(_newSymbol);
             }
-            catch (Exception ex) { }
+            catch (Exception ex) 
+            {
+                TaskDialog.Show("Ошибка", ex.Message);
+            }
             
         }
 

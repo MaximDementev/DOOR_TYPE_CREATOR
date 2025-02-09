@@ -1,8 +1,6 @@
 ﻿using Autodesk.Revit.DB;
-
 using System;
 using System.ComponentModel;
-using System.Security.Cryptography;
 
 
 namespace DOOR_TYPE_CREATOR
@@ -329,6 +327,19 @@ namespace DOOR_TYPE_CREATOR
             return null;
         }
 
+        //этот метод по идее должен учитывать что-то еще.
+        //Сейчас во всех дверях он возвращает одно и то же
+        public TransomType GetTransomType()
+        {
+            return TransomType.Framed;
+        }
+
+        public LeaveType GetLeaveType()
+        {
+            if (GlassedDoor) return LeaveType.GlassedAndGlassed;
+            else return LeaveType.NoGlassedAndNoGlassed;
+        }
+
         #endregion
 
         #region   Door Properties
@@ -337,7 +348,6 @@ namespace DOOR_TYPE_CREATOR
         {
             TransomHight = value;
         }
-
 
         public void SetLeave1Length(int value)
         {
@@ -394,7 +404,7 @@ namespace DOOR_TYPE_CREATOR
             _doorLength = 2 * _doorFrameLength + DoorLeave1.Length + DoorLeave2.Length + 2 * InstalGapLength;
             DoorHight = DoorLeave1.Hight + _doorFrameLength + transom + InstalGapHight;
         }
-        
+
     }
 
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
