@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-
+using System.Windows.Forms;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Events;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -11,10 +12,14 @@ namespace DOOR_TYPE_CREATOR
     {
         #region Private Fields
         private Document doc;
+        private UIDocument uidoc;
+
+        private System.Windows.Forms.Form _form;
         private IDoor _specificDoor;
         private ExternalEvent _externalEvent;
         private FamilySymbol _existSymbol;
-        private FamilySymbol _newType;
+        private FamilySymbol _newSymbol;
+
         private Dictionary<string, string> _symbolParamsAndValuesDict;
         private string _newSymbolName;
         #endregion
@@ -28,141 +33,99 @@ namespace DOOR_TYPE_CREATOR
 
         //------------------ Methods ----------------------------------
 
-        public void Raise(IDoor Door)
+        public void Raise(IDoor Door, System.Windows.Forms.Form form)
         {
             _specificDoor = Door;
+            _form = form;
             _externalEvent.Raise();
         }
 
         public void Execute(UIApplication app)
         {
             doc = app.ActiveUIDocument.Document;
+            uidoc = app.ActiveUIDocument as UIDocument;
             _symbolParamsAndValuesDict = FamilyParamHandler
                 .GetParamsNamesAndValuesDict(_specificDoor);
             _newSymbolName = _specificDoor.GetSymbolName();
             List<FamilySymbol> existSymbols = new List<FamilySymbol>();
 
-
             try
             {
-                List<ElementId> existSymbolsId = _specificDoor.GetFamily().GetFamilySymbolIds().ToList();                
-                existSymbolsId.ForEach(f => 
+
+                List<ElementId> existSymbolsId = _specificDoor.GetFamily().GetFamilySymbolIds().ToList();
+                existSymbolsId.ForEach(f =>
                 {
                     existSymbols.Add(doc.GetElement(f) as FamilySymbol);
                 });
                 _existSymbol = existSymbols.FirstOrDefault();
 
-                bool newSymbolNameIsUniq = true;               
-                foreach (FamilySymbol familySymbol in existSymbols) 
-                { 
-                    if (familySymbol.Name == _newSymbolName) 
-                    { 
-                        newSymbolNameIsUniq = false; 
-                        break; 
-                    } 
+                bool newSymbolNameIsUniq = true;
+                foreach (FamilySymbol familySymbol in existSymbols)
+                {
+                    if (familySymbol.Name == _newSymbolName)
+                    {
+                        newSymbolNameIsUniq = false;
+                        _newSymbol = familySymbol;
+                        break;
+                    }
                 }
-                if (!newSymbolNameIsUniq) throw new Exception
-                        ($"Тип двери с именем \"{_newSymbolName}\" уже существует");
 
+                _form.Close();
+
+
+                if (newSymbolNameIsUniq)
+                {
+                    using (Transaction transaction = new Transaction(doc))
+                    {
+                        transaction.Start($"Создание нового типа двери \"{_newSymbolName}\"");
+
+                        _newSymbol = _existSymbol.Duplicate(_newSymbolName) as FamilySymbol;
+
+                        string errors = null;
+
+                        foreach (var paramAndValue in _symbolParamsAndValuesDict)
+                        {
+                            string paramName = paramAndValue.Key;
+                            string paramValue = paramAndValue.Value;
+
+                            FamilySymbolParameterHandler.SetValueToParam(_newSymbol, paramName, paramValue);
+                        }
+
+                        if (errors != null) TaskDialog.Show("Незаполненные параметры", errors);
+
+                        TaskDialog.Show("Внимание", $"Тип двери с именем \"{_newSymbolName}\" создан\n" +
+                            $"Переходим в режим установки двери");
+
+                        transaction.Commit();
+                    }
+                }
+                else
+                    TaskDialog.Show("Внимание", $"Тип двери с именем \"{_newSymbolName}\" уже существует\n" +
+                        $"Переходим в режим установки двери");
+                //-----------------------------------------------------------------------------------------------------------
 
                 using (Transaction transaction = new Transaction(doc))
                 {
-                    transaction.Start($"Создание нового типа двери \"{_newSymbolName}\"");
+                    transaction.Start($"Установка нового экземпляра двери \"{_newSymbolName}\"");
 
-                    _newType = _existSymbol.Duplicate(_newSymbolName) as FamilySymbol;
-
-                    string errors = null;
-
-                    foreach (var paramAndValue in _symbolParamsAndValuesDict)
+                    if (!_newSymbol.IsActive)
                     {
-                        string paramName = paramAndValue.Key;
-                        string paramValue = paramAndValue.Value;
-                        try
-                        {
-                            SetValueToParam(paramName, paramValue);
-                        }
-                        catch
-                        { errors += $"Параметр \"{paramName}\", значение \"{paramValue}\"\n"; }
+                        _newSymbol.Activate();
+                        doc.Regenerate();
                     }
-
-                    if (errors != null) TaskDialog.Show("Незаполненные параметры", errors);
 
                     transaction.Commit();
                 }
+
+                uidoc.PromptForFamilyInstancePlacement(_newSymbol);
             }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("Ошибка", ex.Message);
-            }
+            catch (Exception ex) { }
+            
         }
 
         public string GetName()
         {
             return "NewSymbolService";
-        }
-
-        //---------------------------------------------------------------------------
-
-        private void SetValueToParam (string ParameterName, string Value)
-        {
-            Parameter parameter = GetParamByName(ParameterName);
-            string dataType = parameter.Definition.ParameterType.ToString();
-            switch (dataType)
-            {
-                case "Text":
-                    {
-                        parameter.Set(Value);
-                        break;
-                    }
-                case "Integer":
-                    {
-                        parameter.Set(Int32.Parse(Value));
-                        break;
-                    }
-                case "Number":
-                    {
-                        parameter.Set(Int32.Parse(Value));
-                        break;
-                    }
-                case "Length":
-                    {
-                        parameter.Set(Int32.Parse(Value) / 304.8);
-                        break;
-                    }
-                case "BarDiameter":
-                    {
-                        char[] chars = new char[2];
-                        chars[0] = ' ';
-                        chars[1] = 'm';
-
-                        Value = Value.Trim(chars);
-                        parameter.Set(Int32.Parse(Value) / 304.8);
-                        break;
-                    }
-                case "YesNo":
-                    {
-                        if(Value=="False")
-                        parameter.Set(0);
-                        else parameter.Set(1);
-                        
-                        break;
-                    }
-                //case "FamilyType":
-                //    {
-                //        parameter.Set(0);
-
-                //        break;
-                //    }
-                default :
-                    TaskDialog.Show("Ошибка", $"Тип данных: {dataType}");
-                    break;
-            }
-        }
-
-        private Parameter GetParamByName(string ParameterName)
-        {
-            Parameter parameterType = _newType.LookupParameter(ParameterName);
-            return parameterType;
         }
     }
 }

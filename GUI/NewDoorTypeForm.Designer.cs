@@ -39,8 +39,6 @@
             this.DoorLeavesSum_label = new System.Windows.Forms.Label();
             this.DoorLeaveHight_label = new System.Windows.Forms.Label();
             this.DoorTransom_label = new System.Windows.Forms.Label();
-            this.Doorsill_checkBox = new System.Windows.Forms.CheckBox();
-            this.DoorOpensToLeft_checkBox = new System.Windows.Forms.CheckBox();
             this.Door_propertyGrid = new System.Windows.Forms.PropertyGrid();
             this.NewType_button = new System.Windows.Forms.Button();
             this.FirstDoorLeave_comboBox = new System.Windows.Forms.ComboBox();
@@ -48,6 +46,10 @@
             this.DoorLeavesSum_comboBox = new System.Windows.Forms.ComboBox();
             this.DoorLeaveHight_comboBox = new System.Windows.Forms.ComboBox();
             this.DoorTransom_comboBox = new System.Windows.Forms.ComboBox();
+            this.DoorOpensDirection_comboBox = new System.Windows.Forms.ComboBox();
+            this.DoorOpensDirection_label = new System.Windows.Forms.Label();
+            this.DoorTransom_checkBox = new System.Windows.Forms.CheckBox();
+            this.SymbolNameDefine_richTextBox1 = new System.Windows.Forms.RichTextBox();
             this.SuspendLayout();
             // 
             // DoorType_comboBox
@@ -70,7 +72,7 @@
             // oneDoorLeave_radioButton
             // 
             this.oneDoorLeave_radioButton.AutoSize = true;
-            this.oneDoorLeave_radioButton.Location = new System.Drawing.Point(28, 123);
+            this.oneDoorLeave_radioButton.Location = new System.Drawing.Point(35, 95);
             this.oneDoorLeave_radioButton.Name = "oneDoorLeave_radioButton";
             this.oneDoorLeave_radioButton.Size = new System.Drawing.Size(93, 17);
             this.oneDoorLeave_radioButton.TabIndex = 2;
@@ -81,7 +83,7 @@
             // twoDoorLeave_radioButton
             // 
             this.twoDoorLeave_radioButton.AutoSize = true;
-            this.twoDoorLeave_radioButton.Location = new System.Drawing.Point(28, 146);
+            this.twoDoorLeave_radioButton.Location = new System.Drawing.Point(35, 118);
             this.twoDoorLeave_radioButton.Name = "twoDoorLeave_radioButton";
             this.twoDoorLeave_radioButton.Size = new System.Drawing.Size(87, 17);
             this.twoDoorLeave_radioButton.TabIndex = 3;
@@ -92,7 +94,7 @@
             // plus_label
             // 
             this.plus_label.AutoSize = true;
-            this.plus_label.Location = new System.Drawing.Point(135, 204);
+            this.plus_label.Location = new System.Drawing.Point(133, 241);
             this.plus_label.Name = "plus_label";
             this.plus_label.Size = new System.Drawing.Size(13, 13);
             this.plus_label.TabIndex = 7;
@@ -101,7 +103,7 @@
             // equals_label
             // 
             this.equals_label.AutoSize = true;
-            this.equals_label.Location = new System.Drawing.Point(256, 204);
+            this.equals_label.Location = new System.Drawing.Point(254, 241);
             this.equals_label.Name = "equals_label";
             this.equals_label.Size = new System.Drawing.Size(13, 13);
             this.equals_label.TabIndex = 8;
@@ -110,7 +112,7 @@
             // LeftDoorLeave_label
             // 
             this.LeftDoorLeave_label.AutoSize = true;
-            this.LeftDoorLeave_label.Location = new System.Drawing.Point(38, 181);
+            this.LeftDoorLeave_label.Location = new System.Drawing.Point(36, 218);
             this.LeftDoorLeave_label.Name = "LeftDoorLeave_label";
             this.LeftDoorLeave_label.Size = new System.Drawing.Size(83, 13);
             this.LeftDoorLeave_label.TabIndex = 9;
@@ -119,7 +121,7 @@
             // RightDoorLeave_label
             // 
             this.RightDoorLeave_label.AutoSize = true;
-            this.RightDoorLeave_label.Location = new System.Drawing.Point(159, 181);
+            this.RightDoorLeave_label.Location = new System.Drawing.Point(157, 218);
             this.RightDoorLeave_label.Name = "RightDoorLeave_label";
             this.RightDoorLeave_label.Size = new System.Drawing.Size(89, 13);
             this.RightDoorLeave_label.TabIndex = 10;
@@ -128,7 +130,7 @@
             // DoorLeavesSum_label
             // 
             this.DoorLeavesSum_label.AutoSize = true;
-            this.DoorLeavesSum_label.Location = new System.Drawing.Point(309, 181);
+            this.DoorLeavesSum_label.Location = new System.Drawing.Point(307, 218);
             this.DoorLeavesSum_label.Name = "DoorLeavesSum_label";
             this.DoorLeavesSum_label.Size = new System.Drawing.Size(41, 13);
             this.DoorLeavesSum_label.TabIndex = 11;
@@ -137,7 +139,7 @@
             // DoorLeaveHight_label
             // 
             this.DoorLeaveHight_label.AutoSize = true;
-            this.DoorLeaveHight_label.Location = new System.Drawing.Point(34, 239);
+            this.DoorLeaveHight_label.Location = new System.Drawing.Point(32, 276);
             this.DoorLeaveHight_label.Name = "DoorLeaveHight_label";
             this.DoorLeaveHight_label.Size = new System.Drawing.Size(89, 13);
             this.DoorLeaveHight_label.TabIndex = 13;
@@ -146,31 +148,11 @@
             // DoorTransom_label
             // 
             this.DoorTransom_label.AutoSize = true;
-            this.DoorTransom_label.Location = new System.Drawing.Point(156, 239);
+            this.DoorTransom_label.Location = new System.Drawing.Point(175, 299);
             this.DoorTransom_label.Name = "DoorTransom_label";
             this.DoorTransom_label.Size = new System.Drawing.Size(92, 13);
             this.DoorTransom_label.TabIndex = 13;
             this.DoorTransom_label.Text = "Высота фрамуги";
-            // 
-            // Doorsill_checkBox
-            // 
-            this.Doorsill_checkBox.AutoSize = true;
-            this.Doorsill_checkBox.Location = new System.Drawing.Point(153, 147);
-            this.Doorsill_checkBox.Name = "Doorsill_checkBox";
-            this.Doorsill_checkBox.Size = new System.Drawing.Size(57, 17);
-            this.Doorsill_checkBox.TabIndex = 16;
-            this.Doorsill_checkBox.Text = "Порог";
-            this.Doorsill_checkBox.UseVisualStyleBackColor = true;
-            // 
-            // DoorOpensToLeft_checkBox
-            // 
-            this.DoorOpensToLeft_checkBox.AutoSize = true;
-            this.DoorOpensToLeft_checkBox.Location = new System.Drawing.Point(153, 124);
-            this.DoorOpensToLeft_checkBox.Name = "DoorOpensToLeft_checkBox";
-            this.DoorOpensToLeft_checkBox.Size = new System.Drawing.Size(102, 17);
-            this.DoorOpensToLeft_checkBox.TabIndex = 22;
-            this.DoorOpensToLeft_checkBox.Text = "Полотно левое";
-            this.DoorOpensToLeft_checkBox.UseVisualStyleBackColor = true;
             // 
             // Door_propertyGrid
             // 
@@ -185,18 +167,20 @@
             // NewType_button
             // 
             this.NewType_button.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.NewType_button.Location = new System.Drawing.Point(26, 618);
+            this.NewType_button.Location = new System.Drawing.Point(12, 610);
             this.NewType_button.Name = "NewType_button";
-            this.NewType_button.Size = new System.Drawing.Size(123, 31);
+            this.NewType_button.Size = new System.Drawing.Size(384, 39);
             this.NewType_button.TabIndex = 25;
             this.NewType_button.Text = "Создать новый тип";
             this.NewType_button.UseVisualStyleBackColor = true;
             this.NewType_button.Click += new System.EventHandler(this.NewSymbol_button_Click);
+            this.NewType_button.MouseEnter += new System.EventHandler(this.NewType_button_MouseEnter);
+            this.NewType_button.MouseLeave += new System.EventHandler(this.NewType_button_MouseLeave);
             // 
             // FirstDoorLeave_comboBox
             // 
             this.FirstDoorLeave_comboBox.FormattingEnabled = true;
-            this.FirstDoorLeave_comboBox.Location = new System.Drawing.Point(30, 200);
+            this.FirstDoorLeave_comboBox.Location = new System.Drawing.Point(28, 237);
             this.FirstDoorLeave_comboBox.Name = "FirstDoorLeave_comboBox";
             this.FirstDoorLeave_comboBox.Size = new System.Drawing.Size(100, 21);
             this.FirstDoorLeave_comboBox.TabIndex = 26;
@@ -204,7 +188,7 @@
             // SecondDoorLeave_comboBox
             // 
             this.SecondDoorLeave_comboBox.FormattingEnabled = true;
-            this.SecondDoorLeave_comboBox.Location = new System.Drawing.Point(155, 200);
+            this.SecondDoorLeave_comboBox.Location = new System.Drawing.Point(153, 237);
             this.SecondDoorLeave_comboBox.Name = "SecondDoorLeave_comboBox";
             this.SecondDoorLeave_comboBox.Size = new System.Drawing.Size(96, 21);
             this.SecondDoorLeave_comboBox.TabIndex = 27;
@@ -212,7 +196,7 @@
             // DoorLeavesSum_comboBox
             // 
             this.DoorLeavesSum_comboBox.FormattingEnabled = true;
-            this.DoorLeavesSum_comboBox.Location = new System.Drawing.Point(276, 200);
+            this.DoorLeavesSum_comboBox.Location = new System.Drawing.Point(274, 237);
             this.DoorLeavesSum_comboBox.Name = "DoorLeavesSum_comboBox";
             this.DoorLeavesSum_comboBox.Size = new System.Drawing.Size(104, 21);
             this.DoorLeavesSum_comboBox.TabIndex = 28;
@@ -220,7 +204,7 @@
             // DoorLeaveHight_comboBox
             // 
             this.DoorLeaveHight_comboBox.FormattingEnabled = true;
-            this.DoorLeaveHight_comboBox.Location = new System.Drawing.Point(30, 259);
+            this.DoorLeaveHight_comboBox.Location = new System.Drawing.Point(28, 296);
             this.DoorLeaveHight_comboBox.Name = "DoorLeaveHight_comboBox";
             this.DoorLeaveHight_comboBox.Size = new System.Drawing.Size(100, 21);
             this.DoorLeaveHight_comboBox.TabIndex = 29;
@@ -228,10 +212,46 @@
             // DoorTransom_comboBox
             // 
             this.DoorTransom_comboBox.FormattingEnabled = true;
-            this.DoorTransom_comboBox.Location = new System.Drawing.Point(153, 259);
+            this.DoorTransom_comboBox.Location = new System.Drawing.Point(274, 296);
             this.DoorTransom_comboBox.Name = "DoorTransom_comboBox";
             this.DoorTransom_comboBox.Size = new System.Drawing.Size(100, 21);
             this.DoorTransom_comboBox.TabIndex = 30;
+            // 
+            // DoorOpensDirection_comboBox
+            // 
+            this.DoorOpensDirection_comboBox.FormattingEnabled = true;
+            this.DoorOpensDirection_comboBox.Location = new System.Drawing.Point(28, 174);
+            this.DoorOpensDirection_comboBox.Name = "DoorOpensDirection_comboBox";
+            this.DoorOpensDirection_comboBox.Size = new System.Drawing.Size(136, 21);
+            this.DoorOpensDirection_comboBox.TabIndex = 31;
+            // 
+            // DoorOpensDirection_label
+            // 
+            this.DoorOpensDirection_label.AutoSize = true;
+            this.DoorOpensDirection_label.Location = new System.Drawing.Point(28, 155);
+            this.DoorOpensDirection_label.Name = "DoorOpensDirection_label";
+            this.DoorOpensDirection_label.Size = new System.Drawing.Size(139, 13);
+            this.DoorOpensDirection_label.TabIndex = 32;
+            this.DoorOpensDirection_label.Text = "Направление открывания";
+            // 
+            // DoorTransom_checkBox
+            // 
+            this.DoorTransom_checkBox.AutoSize = true;
+            this.DoorTransom_checkBox.Location = new System.Drawing.Point(189, 276);
+            this.DoorTransom_checkBox.Name = "DoorTransom_checkBox";
+            this.DoorTransom_checkBox.Size = new System.Drawing.Size(73, 17);
+            this.DoorTransom_checkBox.TabIndex = 33;
+            this.DoorTransom_checkBox.Text = "Фрамуга";
+            this.DoorTransom_checkBox.UseVisualStyleBackColor = true;
+            // 
+            // SymbolNameDefine_richTextBox1
+            // 
+            this.SymbolNameDefine_richTextBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.SymbolNameDefine_richTextBox1.Location = new System.Drawing.Point(12, 370);
+            this.SymbolNameDefine_richTextBox1.Name = "SymbolNameDefine_richTextBox1";
+            this.SymbolNameDefine_richTextBox1.Size = new System.Drawing.Size(384, 234);
+            this.SymbolNameDefine_richTextBox1.TabIndex = 34;
+            this.SymbolNameDefine_richTextBox1.Text = "";
             // 
             // NewDoorTypeForm
             // 
@@ -239,6 +259,10 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(1239, 661);
+            this.Controls.Add(this.SymbolNameDefine_richTextBox1);
+            this.Controls.Add(this.DoorTransom_checkBox);
+            this.Controls.Add(this.DoorOpensDirection_label);
+            this.Controls.Add(this.DoorOpensDirection_comboBox);
             this.Controls.Add(this.DoorTransom_comboBox);
             this.Controls.Add(this.DoorLeaveHight_comboBox);
             this.Controls.Add(this.DoorLeavesSum_comboBox);
@@ -246,8 +270,6 @@
             this.Controls.Add(this.FirstDoorLeave_comboBox);
             this.Controls.Add(this.NewType_button);
             this.Controls.Add(this.Door_propertyGrid);
-            this.Controls.Add(this.DoorOpensToLeft_checkBox);
-            this.Controls.Add(this.Doorsill_checkBox);
             this.Controls.Add(this.DoorTransom_label);
             this.Controls.Add(this.DoorLeaveHight_label);
             this.Controls.Add(this.DoorLeavesSum_label);
@@ -281,8 +303,6 @@
         private System.Windows.Forms.Label DoorLeavesSum_label;
         private System.Windows.Forms.Label DoorLeaveHight_label;
         private System.Windows.Forms.Label DoorTransom_label;
-        private System.Windows.Forms.CheckBox Doorsill_checkBox;
-        private System.Windows.Forms.CheckBox DoorOpensToLeft_checkBox;
         private System.Windows.Forms.PropertyGrid Door_propertyGrid;
         private System.Windows.Forms.Button NewType_button;
         private System.Windows.Forms.ComboBox FirstDoorLeave_comboBox;
@@ -290,5 +310,9 @@
         private System.Windows.Forms.ComboBox DoorLeavesSum_comboBox;
         private System.Windows.Forms.ComboBox DoorLeaveHight_comboBox;
         private System.Windows.Forms.ComboBox DoorTransom_comboBox;
+        private System.Windows.Forms.ComboBox DoorOpensDirection_comboBox;
+        private System.Windows.Forms.Label DoorOpensDirection_label;
+        private System.Windows.Forms.CheckBox DoorTransom_checkBox;
+        private System.Windows.Forms.RichTextBox SymbolNameDefine_richTextBox1;
     }
 }
