@@ -4,9 +4,10 @@ namespace DOOR_TYPE_CREATOR
 {
     public interface IDoor
     {
-        public string TechnicalStandart { get; }
+        public void IDoor(Config config);
 
-        #region SIZE
+        #region Fields
+        public string TechnicalStandart { get; }
         public int TransomHight { get; }
         public bool DoorOpensToLeft { get; set; }
         public bool Doorsill { get; set; }

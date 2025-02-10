@@ -9,9 +9,10 @@ namespace DOOR_TYPE_CREATOR
     public class Steel_FireResistDoor_Individual : IDoor
     {
         #region Private Field
+        private Config _config;
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.STEEL;
-        public static int _doorFrameLength = 30;
+        public static int _doorFrameLength;
         private string _transomType;
 
         #endregion
@@ -55,7 +56,7 @@ namespace DOOR_TYPE_CREATOR
         [Category("2) Текст")]
         [DisplayName("ADSK_Обозначение")]
         [Description("ГОСТ, ТУ, СТО и др.")]
-        public string TechnicalStandart { get; } = "Индвидуальное изготовление";
+        public string TechnicalStandart { get; private set; }
 
 
         [Category("3) Основные параметры")]
@@ -186,6 +187,18 @@ namespace DOOR_TYPE_CREATOR
 
         #endregion
 
+        #region Constructor
+        public void IDoor(Config config)
+        {
+            _config = config;
+            InitPrivateFields();
+        }
+        private void InitPrivateFields()
+        {
+            _doorFrameLength = _config.Steel_FireResistDoor_Individual_DoorFrameLength;
+            TechnicalStandart = _config.Steel_FireResistDoor_Individual_TechnicalStandart;
+        }
+        #endregion
         //--------------------- public methods (this) --------------------- 
 
         #region  Main Properties

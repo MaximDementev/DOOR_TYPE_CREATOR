@@ -8,9 +8,10 @@ namespace DOOR_TYPE_CREATOR
     {
 
         #region Private Field
+        private Config _config;
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.STEEL;    
-        public static int _doorFrameLength = 30;
+        public static int _doorFrameLength;
         private string _transomType;
 
         #endregion
@@ -52,7 +53,7 @@ namespace DOOR_TYPE_CREATOR
         [Category("2) Текст")]
         [DisplayName("ADSK_Обозначение")]
         [Description("ГОСТ, ТУ, СТО и др.")]
-        public string TechnicalStandart { get; } = "ГОСТ Р 57327-2016";
+        public string TechnicalStandart { get; private set; }
 
         [Category("3) Основные параметры")]
         [DisplayName("Назначение")]
@@ -206,6 +207,19 @@ namespace DOOR_TYPE_CREATOR
         public int InstalGapHight { get; private set; } = 30;
         #endregion
 
+        #endregion
+
+        #region Constructor
+        public void IDoor(Config config)
+        {
+            _config = config;
+            InitPrivateFields();
+        }
+        private void InitPrivateFields()
+        {
+            _doorFrameLength = _config.SteelDoor_DoorFrameLength;
+            TechnicalStandart = _config.SteelDoor_TechnicalStandart;
+        }
         #endregion
 
         //--------------------- public methods (this) --------------------- 

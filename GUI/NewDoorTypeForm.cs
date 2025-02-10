@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -18,27 +17,15 @@ namespace DOOR_TYPE_CREATOR
 
         #region Private Fields
 
+        private Config _config;
+
         private NewSymbolCommand_EventHandler _newSymbolCommand_EventHandler;
         private Document _doc;
 
-        private string _oneLeaveDoorName = "KRGP_Дверь_Однопольная";
-        private string _twoLeaveDoorName = "KRGP_Дверь_Двупольная";
-        private string _transomName = "KRGP_Фрамуга";
-        private string _leaveName = "KRGP_Полотно";
+        private string _oneLeaveDoorName;
+        private string _twoLeaveDoorName;
+        private string _symbolNameConstructor;
 
-        private string _symbolNameConstructor = "<Поле1>_<Поле2>_<Поле3>_<Поле4>_<Поле5>_<Поле6>_<Поле7>\r\n" +
-            "где:\r\n" +
-            "Поле 1 - “Н” - наружная, “Вн” - внутренняя, “Вх” - входная, “Вв” - вспомогательная, “УЗ” - усиленная, “П” - пожарная, “М” - межкомнатная\r\n" +
-            "Поле 2 - Ширина х Высота проема\r\n" +
-            "Поле 3 - “Л” - левая, “П” - правая\r\n" +
-            "Поле 4 - Предел огнестойкости, если дверь противопожарная\r\n" +
-            "Поле 5 - “Пр” - с порогом, “Бпр” - без порога\r\n" +
-            "Поле 6 - “О” - остекленная, “Км” - комбинированная, “Г” - глухая\r\n" +
-            "Поле 7 - “Ф“ - с фрамугой (при ее наличии)\r\n" +
-            "+ дополнительные поля\r\n" +
-            "Примеры:\r\n" +
-            "“Вн_1000х2100_Л_EI30_Пр_Г”,\r\n" +
-            "“Н_900х2400_П_Бпр_Г_Ф”.";
         private Family _oneLeaveDoor;
         private Family _twoLeaveDoor;
 
@@ -53,41 +40,39 @@ namespace DOOR_TYPE_CREATOR
             new Steel_FireResistDoor_Individual(),
             new Alum_FireResistDoor_Individual(),
             ];
-        private int DoorTypeCmBoxSelectedIndex = 0;
-
+        private int _doorTypeCmBoxSelectedIndex;
 
         #region ComboBoxes 
 
-        private static int _minDoorTransomHight = 200;
-        private static int _maxDoorTransomHight = 600;
-        private static int _DoorTransomHightStep = 50;
+        private static int _minDoorTransomHight;
+        private static int _maxDoorTransomHight;
+        private static int _doorTransomHightStep;
 
-        private static int _minOneDoorLeaveLength = 500;
-        private static int _minDoorLeaveLength = 300;
-        private static int _maxDoorLeaveLength = 1000;
-        private static int _doorLeaveLengthStep = 100;
+        private static int _minOneDoorLeaveLength;
+        private static int _minDoorLeaveLength;
+        private static int _maxDoorLeaveLength;
+        private static int _doorLeaveLengthStep;
 
-        private static int _minSteelDoorLeaveHight = 2050;
-        private static int _maxSteelDoorLeaveHight = 2350;
-        private static int _SteelDoorLeaveHightStep = 300;
+        private static int _minSteelDoorLeaveHight;
+        private static int _maxSteelDoorLeaveHight;
+        private static int _steelDoorLeaveHightStep;
 
-        private static int _minWoodDoorLeaveHight = 2040;
-        private static int _maxWoodDoorLeaveHight = 2340;
-        private static int _WoodDoorLeaveHightStep = 300;
+        private static int _minWoodDoorLeaveHight;
+        private static int _maxWoodDoorLeaveHight;
+        private static int _woodDoorLeaveHightStep;
 
-        private static int _minAlumDoorLeaveHight = 2020;
-        private static int _maxAlumDoorLeaveHight = 2320;
-        private static int _AlumDoorLeaveHightStep = 300;
+        private static int _minAlumDoorLeaveHight;
+        private static int _maxAlumDoorLeaveHight;
+        private static int _alumDoorLeaveHightStep;
 
-        private static int _minPVCDoorLeaveHight = 2030;
-        private static int _maxPVCDoorLeaveHight = 2330;
-        private static int _PVCDoorLeaveHightStep = 300;
+        private static int _minPVCDoorLeaveHight;
+        private static int _maxPVCDoorLeaveHight;
+        private static int _PVCDoorLeaveHightStep;
 
 
 
         DefineCombobox _define_FirstDoorLeave_comboBox;
         DefineCombobox _define_SecondDoorLeave_comboBox;
-        DefineCombobox _define_DoorLeavesSum_comboBox;
         DefineCombobox _define_DoorLeaveHight_comboBox;
         DefineCombobox _define_DoorTransom_comboBox;
 
@@ -97,10 +82,12 @@ namespace DOOR_TYPE_CREATOR
         #endregion
 
         #region Constructor
-        public NewDoorTypeForm(Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler)
+        public NewDoorTypeForm(Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler, Config config)
         {
-            //this.TopMost = true;
+            _config = config;
             this.KeyPreview = true;
+
+            InitPrivateFields();
             InitializeComponent();
 
             _doc = doc;
@@ -114,13 +101,48 @@ namespace DOOR_TYPE_CREATOR
             UpdatePropertyGrid();
         }
 
+        private void InitPrivateFields()
+        {
+            _doorTypeCmBoxSelectedIndex = _config.DoorTypeCmBoxSelectedIndex;
+
+            _oneLeaveDoorName = _config.OneLeaveDoorName;
+            _twoLeaveDoorName = _config.TwoLeaveDoorName;
+            _symbolNameConstructor = _config.SymbolNameConstructor;
+            _minDoorTransomHight = _config.MinDoorTransomHight;
+
+            _minDoorTransomHight = _config.MinDoorTransomHight;
+            _maxDoorTransomHight = _config.MaxDoorTransomHight;
+            _doorTransomHightStep = _config.DoorTransomHightStep;
+
+            _minOneDoorLeaveLength = _config.MinOneDoorLeaveLength;
+            _minDoorLeaveLength = _config.MinDoorLeaveLength;
+            _maxDoorLeaveLength = _config.MaxDoorLeaveLength;
+            _doorLeaveLengthStep = _config.DoorLeaveLengthStep;
+
+            _minSteelDoorLeaveHight = _config.MinSteelDoorLeaveHight;
+            _maxSteelDoorLeaveHight = _config.MaxSteelDoorLeaveHight;
+            _steelDoorLeaveHightStep = _config.SteelDoorLeaveHightStep;
+
+            _minWoodDoorLeaveHight = _config.MinWoodDoorLeaveHight;
+            _maxWoodDoorLeaveHight = _config.MaxWoodDoorLeaveHight;
+            _woodDoorLeaveHightStep = _config.WoodDoorLeaveHightStep;
+
+            _minAlumDoorLeaveHight = _config.MinAlumDoorLeaveHight;
+            _maxAlumDoorLeaveHight = _config.MaxAlumDoorLeaveHight;
+            _alumDoorLeaveHightStep = _config.AlumDoorLeaveHightStep;
+
+            _minPVCDoorLeaveHight = _config.MinPVCDoorLeaveHight;
+            _maxPVCDoorLeaveHight = _config.MinPVCDoorLeaveHight;
+            _PVCDoorLeaveHightStep = _config.PVCDoorLeaveHightStep;
+        }
+
         private void InitControls()
         {
 
             #region ComboBoxes
 
             DoorType_comboBox.DataSource = Enum.GetValues(typeof(DoorType));
-            DoorType_comboBox.SelectedIndex = DoorTypeCmBoxSelectedIndex;
+            DoorType_comboBox.SelectedIndex = _doorTypeCmBoxSelectedIndex;
             DoorType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
 
             DoorTransomType_comboBox.DataSource = Enum.GetValues(typeof(TransomType));
@@ -136,14 +158,13 @@ namespace DOOR_TYPE_CREATOR
             _define_SecondDoorLeave_comboBox = new DefineCombobox
                 (SecondDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength, _doorLeaveLengthStep);
             _define_DoorLeaveHight_comboBox = new DefineCombobox
-                (DoorLeaveHight_comboBox, _minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _SteelDoorLeaveHightStep );
+                (DoorLeaveHight_comboBox, _minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep );
             _define_DoorTransom_comboBox = new DefineCombobox
-                (DoorTransom_comboBox, _minDoorTransomHight, _maxDoorTransomHight, _DoorTransomHightStep);
+                (DoorTransom_comboBox, _minDoorTransomHight, _maxDoorTransomHight, _doorTransomHightStep);
             #endregion
 
-
             #region ControlSize
-            DoorType_comboBox.DropDownWidth = 400;
+            DoorType_comboBox.DropDownWidth = _config.DoorType_comboBox_DropDownWidth;
 
             NewType_button.Text = $"Создать новый тип";
             SymbolNameDefine_richTextBox1.Visible = false;
@@ -163,11 +184,11 @@ namespace DOOR_TYPE_CREATOR
             DoorTransom_label.Visible = false;
             DoorTransom_comboBox.Visible = false;
 
-            FirstDoorLeave_comboBox.Text = "800";
-            SecondDoorLeave_comboBox.Text = "800";
-            DoorLeavesSum_comboBox.Text = "1600";
-            DoorLeaveHight_comboBox.Text = "2200";
-            DoorTransom_comboBox.Text = "0";
+            FirstDoorLeave_comboBox.Text = _config.FirstDoorLeave_comboBox_Text;
+            SecondDoorLeave_comboBox.Text = _config.SecondDoorLeave_comboBox_Text;
+            DoorLeavesSum_comboBox.Text = _config.DoorLeavesSum_comboBox_Text;
+            DoorLeaveHight_comboBox.Text = _config.DoorLeaveHight_comboBox_Text;
+            DoorTransom_comboBox.Text = _config.DoorTransom_comboBox_Text;
             #endregion
         }
         private void FindDoorFamilies()
@@ -214,30 +235,30 @@ namespace DOOR_TYPE_CREATOR
 
         private void NewSymbol()
         {
-            _newSymbolCommand_EventHandler?.Raise(_doors[DoorTypeCmBoxSelectedIndex], this);
+            _newSymbolCommand_EventHandler?.Raise(_doors[_doorTypeCmBoxSelectedIndex], this);
         }
 
         //--------------------- eventsMethods --------------------- 
 
         private void DoorType_comboBox_changed(object sender, EventArgs e)
         {
-            DoorTypeCmBoxSelectedIndex = DoorType_comboBox.SelectedIndex;
+            _doorTypeCmBoxSelectedIndex = DoorType_comboBox.SelectedIndex;
 
-            switch (DoorTypeCmBoxSelectedIndex)
+            switch (_doorTypeCmBoxSelectedIndex)
             {
                 case 0:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _SteelDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep);
                         break;
                     }
                 case 1:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minWoodDoorLeaveHight, _maxWoodDoorLeaveHight, _WoodDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minWoodDoorLeaveHight, _maxWoodDoorLeaveHight, _woodDoorLeaveHightStep);
                         break;
                     }
                 case 2:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minAlumDoorLeaveHight, _maxAlumDoorLeaveHight, _AlumDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minAlumDoorLeaveHight, _maxAlumDoorLeaveHight, _alumDoorLeaveHightStep);
                         break;
                     }
                 case 3:
@@ -247,17 +268,17 @@ namespace DOOR_TYPE_CREATOR
                     }
                 case 4:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _SteelDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep);
                         break;
                     }
                 case 5:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _SteelDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep);
                         break;
                     }
                 case 6:
                     {
-                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minAlumDoorLeaveHight, _maxAlumDoorLeaveHight, _AlumDoorLeaveHightStep);
+                        _define_DoorLeaveHight_comboBox.UpdateComboboxDataSourse(_minAlumDoorLeaveHight, _maxAlumDoorLeaveHight, _alumDoorLeaveHightStep);
                         break;
                     }
                 default:
@@ -346,7 +367,7 @@ namespace DOOR_TYPE_CREATOR
                 {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
-                        FileName = "https://example.com", // Замените на нужный URL
+                        FileName = _config.SymbolNameDefine_richTextBox1_URL, 
                         UseShellExecute = true
                     });
                 }
@@ -461,30 +482,30 @@ namespace DOOR_TYPE_CREATOR
         private void UpdateDoorFields()
         {
             //длина и высота первого полотна
-            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Length(GetValueFromBox(FirstDoorLeave_comboBox));
-            _doors[DoorTypeCmBoxSelectedIndex].SetLeave1Hight(GetValueFromBox(DoorLeaveHight_comboBox));
+            _doors[_doorTypeCmBoxSelectedIndex].SetLeave1Length(GetValueFromBox(FirstDoorLeave_comboBox));
+            _doors[_doorTypeCmBoxSelectedIndex].SetLeave1Hight(GetValueFromBox(DoorLeaveHight_comboBox));
 
             //длина и высота второго полотна
             if (twoDoorLeave_radioButton.Checked)
             {
-                _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_twoLeaveDoor);
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(SecondDoorLeave_comboBox));
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Hight(GetValueFromBox(DoorLeaveHight_comboBox));
+                _doors[_doorTypeCmBoxSelectedIndex].SetFamily(_twoLeaveDoor);
+                _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Length(GetValueFromBox(SecondDoorLeave_comboBox));
+                _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Hight(GetValueFromBox(DoorLeaveHight_comboBox));
 
             }
             else
             {
-                _doors[DoorTypeCmBoxSelectedIndex].SetFamily(_oneLeaveDoor);
+                _doors[_doorTypeCmBoxSelectedIndex].SetFamily(_oneLeaveDoor);
 
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Length(0);
-                _doors[DoorTypeCmBoxSelectedIndex].SetLeave2Hight(0);
+                _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Length(0);
+                _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Hight(0);
 
-                _doors[DoorTypeCmBoxSelectedIndex].SetOpensToLeft(DoorOpensDirection_comboBox.Text == "налево");
+                _doors[_doorTypeCmBoxSelectedIndex].SetOpensToLeft(DoorOpensDirection_comboBox.Text == "налево");
             }
             //высота фрамуги
-            if (DoorTransomType_comboBox.SelectedIndex != 0) _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_comboBox));
-            else _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(0);
-            _doors[DoorTypeCmBoxSelectedIndex].SetTransomType(DoorTransomType_comboBox.Text);
+            if (DoorTransomType_comboBox.SelectedIndex != 0) _doors[_doorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_comboBox));
+            else _doors[_doorTypeCmBoxSelectedIndex].SetTransomHight(0);
+            _doors[_doorTypeCmBoxSelectedIndex].SetTransomType(DoorTransomType_comboBox.Text);
 
         }
 
@@ -496,7 +517,7 @@ namespace DOOR_TYPE_CREATOR
             }
             catch { }
             
-            Door_propertyGrid.SelectedObject = _doors[DoorTypeCmBoxSelectedIndex];
+            Door_propertyGrid.SelectedObject = _doors[_doorTypeCmBoxSelectedIndex];
             Door_propertyGrid.Refresh();
         }
     }

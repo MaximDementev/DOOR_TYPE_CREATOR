@@ -40,14 +40,16 @@ namespace DOOR_TYPE_CREATOR
                 = new NewSymbolCommand_EventHandler();
             newSymbolCommand_eventHandler.Initialize();
 
+            Config config = new Config(); //перенести создание оъекта в другое месте
+
             NewDoorTypeForm newDoorTypeForm
-                    = new NewDoorTypeForm(_doc, newSymbolCommand_eventHandler);
+                    = new NewDoorTypeForm(_doc, newSymbolCommand_eventHandler, config);
 
             newDoorTypeForm.Show();
 
 
             // Указываем Revit как родительское окно
-            IntPtr formHandle = newDoorTypeForm.Handle; // Обязательно получаем handle формы
+            IntPtr formHandle = newDoorTypeForm.Handle; 
             SetWindowLongPtr(formHandle, GWL_HWNDPARENT, revitHandle);
         }
         #endregion
