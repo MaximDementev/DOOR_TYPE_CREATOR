@@ -11,7 +11,7 @@ namespace DOOR_TYPE_CREATOR
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.WOOD;
         public static int _doorFrameLength = 40;
-
+        private string _transomType;
         #endregion
 
         #region Public Field
@@ -326,18 +326,27 @@ namespace DOOR_TYPE_CREATOR
         {
             return null;
         }
-
-        //этот метод по идее должен учитывать что-то еще.
-        //Сейчас во всех дверях он возвращает одно и то же
+                
         public TransomType GetTransomType()
         {
-            return TransomType.Framed;
+            EnumDescriptionTypeConverter converter = new EnumDescriptionTypeConverter(typeof(TransomType));
+
+            TransomType result = (TransomType)converter.ConvertFrom(null, null, _transomType);
+
+            return result;
+        }
+
+        public void SetTransomType(string transomType)
+        {
+            if (transomType == EnumExtensions.GetEnumDescription(TransomType.NoTransom))
+                _transomType = EnumExtensions.GetEnumDescription(TransomType.Framed);
+            else _transomType = transomType;
         }
 
         public LeaveType GetLeaveType()
         {
-            if (GlassedDoor) return LeaveType.GlassedAndGlassed;
-            else return LeaveType.NoGlassedAndNoGlassed;
+            if (GlassedDoor) return LeaveType.GlassedNoDivider;
+            else return LeaveType.NoGlassedNoDivider;
         }
 
         #endregion
@@ -421,7 +430,7 @@ namespace DOOR_TYPE_CREATOR
 
         [Description("ДС")]
         DS
-    }
+    } 
 
     [TypeConverter(typeof(EnumDescriptionTypeConverter))]
     public enum DoorsillType

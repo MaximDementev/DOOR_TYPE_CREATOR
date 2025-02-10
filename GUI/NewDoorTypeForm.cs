@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Forms;
 
 using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -121,8 +123,13 @@ namespace DOOR_TYPE_CREATOR
             DoorType_comboBox.SelectedIndex = DoorTypeCmBoxSelectedIndex;
             DoorType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
 
+            DoorTransomType_comboBox.DataSource = Enum.GetValues(typeof(TransomType));
+            DoorTransomType_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+
+
             DoorOpensDirection_comboBox.DataSource = new List<string> { "налево", "направо" };
             DoorOpensDirection_comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+
 
             _define_FirstDoorLeave_comboBox = new DefineCombobox
                 (FirstDoorLeave_comboBox, _minOneDoorLeaveLength, _maxDoorLeaveLength, _doorLeaveLengthStep);
@@ -193,7 +200,7 @@ namespace DOOR_TYPE_CREATOR
             SecondDoorLeave_comboBox.TextChanged += DoorLeaveLength_changed;
             DoorLeaveHight_comboBox.TextChanged += DoorLeaveHight_changed;
             DoorTransom_comboBox.TextChanged += DoorTransomSize_changed;
-            DoorTransom_checkBox.CheckedChanged += DoorTransomSize_changed;
+            DoorTransomType_comboBox.TextChanged += DoorTransomSize_changed;
         }
 
         #endregion
@@ -301,7 +308,7 @@ namespace DOOR_TYPE_CREATOR
         {
             DoorTransomRefresh_Visible();
 
-            if (DoorTransom_checkBox.Checked)
+            if (DoorTransomType_comboBox.SelectedIndex != 0)
                 CheckControlValue(_define_DoorTransom_comboBox);
 
             ReCalcDoorSizes();
@@ -381,7 +388,7 @@ namespace DOOR_TYPE_CREATOR
 
         private void DoorTransomRefresh_Visible()
         {
-            if (DoorTransom_checkBox.Checked)
+            if (DoorTransomType_comboBox.SelectedIndex != 0)
             {
                 DoorTransom_label.Visible = true;
                 DoorTransom_comboBox.Visible = true;
@@ -475,14 +482,20 @@ namespace DOOR_TYPE_CREATOR
                 _doors[DoorTypeCmBoxSelectedIndex].SetOpensToLeft(DoorOpensDirection_comboBox.Text == "налево");
             }
             //высота фрамуги
-            if (DoorTransom_checkBox.Checked) _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_comboBox));
+            if (DoorTransomType_comboBox.SelectedIndex != 0) _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(GetValueFromBox(DoorTransom_comboBox));
             else _doors[DoorTypeCmBoxSelectedIndex].SetTransomHight(0);
+            _doors[DoorTypeCmBoxSelectedIndex].SetTransomType(DoorTransomType_comboBox.Text);
 
         }
 
         private void UpdatePropertyGrid()
         {
-            Door_propertyGrid.SelectedObject = null;
+            try
+            {
+                Door_propertyGrid.SelectedObject = null;
+            }
+            catch { }
+            
             Door_propertyGrid.SelectedObject = _doors[DoorTypeCmBoxSelectedIndex];
             Door_propertyGrid.Refresh();
         }

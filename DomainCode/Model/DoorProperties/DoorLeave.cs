@@ -20,7 +20,7 @@ namespace DOOR_TYPE_CREATOR
         [TypeConverter(typeof(ExpandableObjectConverter))]
         public int Hight { get; set; }
 
-        internal string Name 
+        public string Name 
         {
             get 
             { 
@@ -31,13 +31,13 @@ namespace DOOR_TYPE_CREATOR
             }           
         }
 
-        internal string FamilyName
+        public string FamilyName
         {
             get { return _doorLeaveFamilyNameDict[DoorLeaveType]; }
         }
 
-        private DoorLeaveType _doorLeaveType;        
-        internal DoorLeaveType DoorLeaveType 
+        private DoorLeaveType _doorLeaveType;
+        public DoorLeaveType DoorLeaveType 
         {
             get { 
                 if (Length < 300) 

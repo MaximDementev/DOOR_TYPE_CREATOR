@@ -2,7 +2,7 @@
 
 namespace DOOR_TYPE_CREATOR
 {
-    public static class FamilyParamHandler
+    public static class FamilyParams
     {
         public static Dictionary<string, string> GetParamsNamesAndValuesDict(IDoor door)
         {
@@ -17,7 +17,6 @@ namespace DOOR_TYPE_CREATOR
 
         private static Dictionary<string, string> ForOneLieveDoor(IDoor door)
         {
-            //набор параметров для однопольной двери
             Dictionary<string, string> _resultDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
@@ -60,8 +59,6 @@ namespace DOOR_TYPE_CREATOR
 
         private static Dictionary<string, string> GeneralParams(IDoor door)
         {
-
-
             Dictionary<string, string> _paramsAndValuesDict = new Dictionary<string, string>
             {
                 //типы вложенных семейств
@@ -98,6 +95,5 @@ namespace DOOR_TYPE_CREATOR
 
             return _paramsAndValuesDict;
         }
-
     }
 }

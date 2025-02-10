@@ -38,6 +38,7 @@ namespace DOOR_TYPE_CREATOR
         public void SetTransomHight(int value);
         public void SetDoorsill(bool value);
         public void SetOpensToLeft(bool value);
-        
+        public void SetTransomType(string transomType);
+
     }
 }

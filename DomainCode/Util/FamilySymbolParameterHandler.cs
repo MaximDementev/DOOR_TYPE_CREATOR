@@ -73,7 +73,7 @@ namespace DOOR_TYPE_CREATOR
                         );
                         if (targetVar != null)
                             parameter.Set(targetVar);
-                        else throw new Exception(ParameterName);
+                        else throw new Exception($"Не удалось заполнить параметр \"{ParameterName}\"");
                         break;
                     }
                 default:

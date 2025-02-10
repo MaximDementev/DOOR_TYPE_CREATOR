@@ -48,8 +48,8 @@
             this.DoorTransom_comboBox = new System.Windows.Forms.ComboBox();
             this.DoorOpensDirection_comboBox = new System.Windows.Forms.ComboBox();
             this.DoorOpensDirection_label = new System.Windows.Forms.Label();
-            this.DoorTransom_checkBox = new System.Windows.Forms.CheckBox();
             this.SymbolNameDefine_richTextBox1 = new System.Windows.Forms.RichTextBox();
+            this.DoorTransomType_comboBox = new System.Windows.Forms.ComboBox();
             this.SuspendLayout();
             // 
             // DoorType_comboBox
@@ -234,16 +234,6 @@
             this.DoorOpensDirection_label.TabIndex = 32;
             this.DoorOpensDirection_label.Text = "Направление открывания";
             // 
-            // DoorTransom_checkBox
-            // 
-            this.DoorTransom_checkBox.AutoSize = true;
-            this.DoorTransom_checkBox.Location = new System.Drawing.Point(189, 276);
-            this.DoorTransom_checkBox.Name = "DoorTransom_checkBox";
-            this.DoorTransom_checkBox.Size = new System.Drawing.Size(73, 17);
-            this.DoorTransom_checkBox.TabIndex = 33;
-            this.DoorTransom_checkBox.Text = "Фрамуга";
-            this.DoorTransom_checkBox.UseVisualStyleBackColor = true;
-            // 
             // SymbolNameDefine_richTextBox1
             // 
             this.SymbolNameDefine_richTextBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
@@ -253,14 +243,22 @@
             this.SymbolNameDefine_richTextBox1.TabIndex = 34;
             this.SymbolNameDefine_richTextBox1.Text = "";
             // 
+            // DoorTransomType_comboBox
+            // 
+            this.DoorTransomType_comboBox.FormattingEnabled = true;
+            this.DoorTransomType_comboBox.Location = new System.Drawing.Point(178, 269);
+            this.DoorTransomType_comboBox.Name = "DoorTransomType_comboBox";
+            this.DoorTransomType_comboBox.Size = new System.Drawing.Size(196, 21);
+            this.DoorTransomType_comboBox.TabIndex = 35;
+            // 
             // NewDoorTypeForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(1239, 661);
+            this.Controls.Add(this.DoorTransomType_comboBox);
             this.Controls.Add(this.SymbolNameDefine_richTextBox1);
-            this.Controls.Add(this.DoorTransom_checkBox);
             this.Controls.Add(this.DoorOpensDirection_label);
             this.Controls.Add(this.DoorOpensDirection_comboBox);
             this.Controls.Add(this.DoorTransom_comboBox);
@@ -284,6 +282,7 @@
             this.MinimumSize = new System.Drawing.Size(1255, 700);
             this.Name = "NewDoorTypeForm";
             this.ShowIcon = false;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "NewDoorType";
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -312,7 +311,7 @@
         private System.Windows.Forms.ComboBox DoorTransom_comboBox;
         private System.Windows.Forms.ComboBox DoorOpensDirection_comboBox;
         private System.Windows.Forms.Label DoorOpensDirection_label;
-        private System.Windows.Forms.CheckBox DoorTransom_checkBox;
         private System.Windows.Forms.RichTextBox SymbolNameDefine_richTextBox1;
+        private System.Windows.Forms.ComboBox DoorTransomType_comboBox;
     }
 }

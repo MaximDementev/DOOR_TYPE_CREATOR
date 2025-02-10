@@ -92,8 +92,8 @@
     <Compile Include="DomainCode\Util\EnumDescriptionTypeConverter.cs" />
     <Compile Include="DomainCode\Util\EnumExtention.cs" />
     <Compile Include="DomainCode\Util\FamilySymbolParameterHandler.cs" />
-    <Compile Include="FamilyHandler\FamilyParamHandler.cs" />
-    <Compile Include="FamilyHandler\NewSymbolCommand_EventHandler.cs" />
+    <Compile Include="DomainCode\Util\FamilyParams.cs" />
+    <Compile Include="EventHandlers\NewSymbolCommand_EventHandler.cs" />
     <Compile Include="DOOR_TYPE_CREATOR.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\DoorLeave.cs" />
     <Compile Include="DomainCode\Model\DoorProperties\DoorType.cs" />

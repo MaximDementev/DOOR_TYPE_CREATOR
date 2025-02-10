@@ -1,6 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Reflection;
+using System.Runtime.Remoting.Contexts;
+using System.Text.RegularExpressions;
 
 namespace DOOR_TYPE_CREATOR
 {
