@@ -4,7 +4,6 @@ namespace DOOR_TYPE_CREATOR
 {
     public interface IDoor
     {
-        public void IDoor(Config config);
 
         #region Fields
         public string TechnicalStandart { get; }

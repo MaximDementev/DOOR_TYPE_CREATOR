@@ -52,13 +52,16 @@ namespace DOOR_TYPE_CREATOR
 
             try
             {
-                bool newSymbolNameIsUniq = CheckNewSymbolIsUnique();
+                bool newSymbolNameIsUniq = CheckNewSymbolIsUnique(existSymbols);
                 _existSymbol = existSymbols.FirstOrDefault();
 
                 _form.Close();
 
                 if (newSymbolNameIsUniq)
+                { 
                     MakeNewSymbol(symbolIsMakedMessage);
+                    symbolIsMakedMessage = $"Создан новый тип двери с именем \n\"{_newSymbolName}\"\n";
+                }
                 else
                     symbolIsMakedMessage = $"Тип двери с именем \n\"{_newSymbolName}\"\n уже существует\n";
 
@@ -153,13 +156,14 @@ namespace DOOR_TYPE_CREATOR
             return Dialog.Show();
         }
 
-        private bool CheckNewSymbolIsUnique()
+        private bool CheckNewSymbolIsUnique(List<FamilySymbol> existSymbols)
         {
             bool newSymbolNameIsUniq = true;
             List<ElementId> existSymbolsId = _specificDoor.GetFamily().GetFamilySymbolIds().ToList();
             foreach (ElementId elementId in existSymbolsId)
             {
                 FamilySymbol familySymbol = doc.GetElement(elementId) as FamilySymbol;
+                existSymbols.Add(familySymbol);
                 if (familySymbol.Name == _newSymbolName)
                 {
                     newSymbolNameIsUniq = false;

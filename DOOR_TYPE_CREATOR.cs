@@ -4,6 +4,7 @@ using Autodesk.Revit.UI;
 
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace DOOR_TYPE_CREATOR
 {
@@ -14,6 +15,10 @@ namespace DOOR_TYPE_CREATOR
     {
         #region Private Fields
         private Document _doc;
+        private Config _config;
+        private NewSymbolCommand_EventHandler _newSymbolCommand_eventHandler;
+        private LoadFamilyCommand_EventHandler _loadFamilyCommand_eventHandler;
+        private NewDoorTypeForm _newDoorTypeForm;
         #endregion
 
         #region Открываемое окно только поверх родительского
@@ -35,23 +40,17 @@ namespace DOOR_TYPE_CREATOR
             // Получаем дескриптор окна Revit
             IntPtr revitHandle = GetActiveWindow();
 
-
-            NewSymbolCommand_EventHandler newSymbolCommand_eventHandler
-                = new NewSymbolCommand_EventHandler();
-            newSymbolCommand_eventHandler.Initialize();
-
-            Config config = new Config(); //перенести создание оъекта в другое месте
-
-            NewDoorTypeForm newDoorTypeForm
-                    = new NewDoorTypeForm(_doc, newSymbolCommand_eventHandler, config);
-
-            newDoorTypeForm.Show();
+            _newDoorTypeForm = new NewDoorTypeForm
+                (_doc, _newSymbolCommand_eventHandler, _loadFamilyCommand_eventHandler, _config);
+            if (_newDoorTypeForm.FormCanBeShowed)
+            _newDoorTypeForm.Show();
 
 
             // Указываем Revit как родительское окно
-            IntPtr formHandle = newDoorTypeForm.Handle; 
+            IntPtr formHandle = _newDoorTypeForm.Handle; 
             SetWindowLongPtr(formHandle, GWL_HWNDPARENT, revitHandle);
         }
+
         #endregion
 
         //------------------------- Methods -----------------------------------------------------
@@ -59,16 +58,20 @@ namespace DOOR_TYPE_CREATOR
         public Result Execute(ExternalCommandData commandData,
             ref string message, ElementSet elements)
         {
-            _doc = commandData.Application.ActiveUIDocument.Document;
-
             try
             {
+                _doc = commandData.Application.ActiveUIDocument.Document;
+                _config = new Config();
+                _newSymbolCommand_eventHandler = new NewSymbolCommand_EventHandler();
+                _newSymbolCommand_eventHandler.Initialize();
+
+                _loadFamilyCommand_eventHandler = new LoadFamilyCommand_EventHandler();
+                _loadFamilyCommand_eventHandler.Initialize();
+
+                _config.LoadFromExcel(Config.ConfigPath);
+
                 ShowMyForm(commandData.Application);
-            }
-            catch (OperationCanceledException)
-            {
-                return Result.Succeeded;
-            }            
+            }          
             catch (Exception ex)
             {
                 TaskDialog.Show("Ошибка", ex.Message);

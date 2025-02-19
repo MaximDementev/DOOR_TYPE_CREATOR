@@ -11,7 +11,7 @@ namespace DOOR_TYPE_CREATOR
         private Config _config;
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.WOOD;
-        public static int _doorFrameLength;
+        public int _doorFrameLength;
         private string _transomType;
         #endregion
 
@@ -93,10 +93,10 @@ namespace DOOR_TYPE_CREATOR
         [DisplayName("Общая высота проема")]
         [Description("Суммарная высота полотен, фрамуги, толщин рам и монтажных зазоров")]
         public int DoorHight { get; private set; }
-                
+
         [Browsable(false)]
         public DoorLeave DoorLeave1 { get; set; } = new DoorLeave();
-                
+
         [Browsable(false)]
         public DoorLeave DoorLeave2 { get; set; } = new DoorLeave();
 
@@ -135,12 +135,12 @@ namespace DOOR_TYPE_CREATOR
         }
 
         [Browsable(false)]
-        public bool Doorsill 
-        { 
-            get 
-            { 
-                if(DoorsillType == DoorsillType.WthD)
-                return false;
+        public bool Doorsill
+        {
+            get
+            {
+                if (DoorsillType == DoorsillType.WthD)
+                    return false;
                 return true;
             }
             set;
@@ -153,13 +153,15 @@ namespace DOOR_TYPE_CREATOR
             "обычного порога невозможна по техническим причинам или для учреждений в " +
             "которых необходимо обеспечить беспрепятственное передвижение инвалидным, " +
             "детским колясками и другому транспорту (например, больницы, медицинские и др.")]
-        [Browsable (true)]
+        [Browsable(true)]
         public DoorsillType DoorsillType { get; set; }
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
-        public int DoorFrameLength { get; private set; } = _doorFrameLength;
+        [ReadOnly(true)]
+        public int DoorFrameLength { get
+            { return _doorFrameLength; } set { _doorFrameLength = value; } }
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
@@ -175,7 +177,7 @@ namespace DOOR_TYPE_CREATOR
         #endregion
 
         #region Constructor
-        public void IDoor(Config config)
+        public WoodDoor(Config config)
         {
             _config = config;
             InitPrivateFields();

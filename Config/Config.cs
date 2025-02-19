@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -16,10 +15,16 @@ namespace DOOR_TYPE_CREATOR
         #region Form
 
         #region Family Names
-        [Description("Имя семейства однопольной двери")]
-        public string OneLeaveDoorName { get; set; }
-        [Description("Имя семейства двупольной двери")]
-        public string TwoLeaveDoorName { get; set; }
+        [Description("Адрес семейства однопольной двери")]
+        public string OneLeaveDoorFamilyPath { get; set; }
+
+        public string OneLeaveDoorName { get { return Path.GetFileNameWithoutExtension(OneLeaveDoorFamilyPath); } }
+
+        [Description("Адрес семейства двупольной двери")]
+        public string TwoLeaveDoorFamilyPath { get; set; }
+
+        public string TwoLeaveDoorName { get { return Path.GetFileNameWithoutExtension(TwoLeaveDoorFamilyPath); } }
+
         #endregion
 
         #region Descriptions
@@ -161,9 +166,10 @@ namespace DOOR_TYPE_CREATOR
                 var worksheet = package.Workbook.Worksheets.Add("Config");
 
                 int row = 1;
-                worksheet.Cells[row, 1].Value = "Property";
-                worksheet.Cells[row, 2].Value = "Name";
-                worksheet.Cells[row, 3].Value = "Value";
+                worksheet.Cells[row, 1].Value = "Property \r\n(этот столбец не изменять)";
+                worksheet.Cells[row, 2].Value = "Name\r\n(Вспомогательное описание, \r\nможно менять)";
+                worksheet.Cells[row, 3].Value = "Value\r\n(Значения, можно менять)";
+                worksheet.Cells[row, 4].Value = "Строки можно менять местами, раскрашивать, метять толщину рамок ячеек";
                 row++;
 
                 List<PropertyInfo> configProperties = this.GetType().GetProperties().ToList();

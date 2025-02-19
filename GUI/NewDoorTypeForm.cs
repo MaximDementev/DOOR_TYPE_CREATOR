@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -20,6 +23,7 @@ namespace DOOR_TYPE_CREATOR
         private Config _config;
 
         private NewSymbolCommand_EventHandler _newSymbolCommand_EventHandler;
+        private LoadFamilyCommand_EventHandler _loadFamilyCommand_eventHandler;
         private Document _doc;
 
         private string _oneLeaveDoorName;
@@ -30,16 +34,7 @@ namespace DOOR_TYPE_CREATOR
         private Family _twoLeaveDoor;
 
         //типы дверей
-        private static IDoor[] _doors =
-            [
-            new SteelDoor(),
-            new WoodDoor(),
-            new AlumDoor(),
-            new PVCDoor(),
-            new Steel_FireResistDoor_GOST(),
-            new Steel_FireResistDoor_Individual(),
-            new Alum_FireResistDoor_Individual(),
-            ];
+        private static IDoor[] _doors;
         private int _doorTypeCmBoxSelectedIndex;
 
         #region ComboBoxes 
@@ -75,26 +70,25 @@ namespace DOOR_TYPE_CREATOR
         DefineCombobox _define_SecondDoorLeave_comboBox;
         DefineCombobox _define_DoorLeaveHight_comboBox;
         DefineCombobox _define_DoorTransom_comboBox;
-
         #endregion
 
-        
         #endregion
+        public bool FormCanBeShowed = true;
 
         #region Constructor
-        public NewDoorTypeForm(Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler, Config config)
+        public NewDoorTypeForm(Document doc, NewSymbolCommand_EventHandler newSymbolCommand_eventHandler, LoadFamilyCommand_EventHandler loadFamilyCommand_eventHandler, Config config)
         {
             _config = config;
+            _doc = doc;
+            _newSymbolCommand_EventHandler = newSymbolCommand_eventHandler;
+            _loadFamilyCommand_eventHandler = loadFamilyCommand_eventHandler;
             this.KeyPreview = true;
 
             InitPrivateFields();
             InitializeComponent();
 
-            _doc = doc;
-            _newSymbolCommand_EventHandler = newSymbolCommand_eventHandler;
-
-            FindDoorFamilies();
             InitControls();
+            FindDoorFamilies();
             InitEvents();
 
             UpdateDoorFields();
@@ -103,6 +97,16 @@ namespace DOOR_TYPE_CREATOR
 
         private void InitPrivateFields()
         {
+            _doors =
+                [
+                new SteelDoor(_config),
+                new WoodDoor(_config),
+                new AlumDoor(_config),
+                new PVCDoor(_config),
+                new Steel_FireResistDoor_GOST(_config),
+                new Steel_FireResistDoor_Individual(_config),
+                new Alum_FireResistDoor_Individual(_config),
+                ];
             _doorTypeCmBoxSelectedIndex = _config.DoorTypeCmBoxSelectedIndex;
 
             _oneLeaveDoorName = _config.OneLeaveDoorName;
@@ -135,7 +139,6 @@ namespace DOOR_TYPE_CREATOR
             _maxPVCDoorLeaveHight = _config.MinPVCDoorLeaveHight;
             _PVCDoorLeaveHightStep = _config.PVCDoorLeaveHightStep;
         }
-
         private void InitControls()
         {
 
@@ -158,7 +161,7 @@ namespace DOOR_TYPE_CREATOR
             _define_SecondDoorLeave_comboBox = new DefineCombobox
                 (SecondDoorLeave_comboBox, _minDoorLeaveLength, _maxDoorLeaveLength, _doorLeaveLengthStep);
             _define_DoorLeaveHight_comboBox = new DefineCombobox
-                (DoorLeaveHight_comboBox, _minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep );
+                (DoorLeaveHight_comboBox, _minSteelDoorLeaveHight, _maxSteelDoorLeaveHight, _steelDoorLeaveHightStep);
             _define_DoorTransom_comboBox = new DefineCombobox
                 (DoorTransom_comboBox, _minDoorTransomHight, _maxDoorTransomHight, _doorTransomHightStep);
             #endregion
@@ -186,7 +189,6 @@ namespace DOOR_TYPE_CREATOR
 
             FirstDoorLeave_comboBox.Text = _config.FirstDoorLeave_comboBox_Text;
             SecondDoorLeave_comboBox.Text = _config.SecondDoorLeave_comboBox_Text;
-            DoorLeavesSum_comboBox.Text = _config.DoorLeavesSum_comboBox_Text;
             DoorLeaveHight_comboBox.Text = _config.DoorLeaveHight_comboBox_Text;
             DoorTransom_comboBox.Text = _config.DoorTransom_comboBox_Text;
             #endregion
@@ -199,16 +201,53 @@ namespace DOOR_TYPE_CREATOR
                 .Where(f => f.FamilyCategory != null && f.FamilyCategory.Id.IntegerValue == (int)BuiltInCategory.OST_Doors)
                 .ToList();
 
-            if (doors.Count == 0) throw new Exception("Не найдены нужные семейства");
+            if (doors.Count == 0)
+                return;
 
-            string ErrorMessage = "";
-            _oneLeaveDoor = doors.FirstOrDefault(f => f.Name == _oneLeaveDoorName);
-            if (_oneLeaveDoor == null) ErrorMessage += $"\nВ документе на найдено семейство \"{_oneLeaveDoorName}\"";
-            _twoLeaveDoor = doors.FirstOrDefault(f => f.Name == _twoLeaveDoorName);
-            if (_twoLeaveDoor == null) ErrorMessage += $"\nВ документе на найдено семейство \"{_twoLeaveDoorName}\"";
+            List<string> doorsToLoadList = new List<string>();            
+            try
+            {
+                _oneLeaveDoor = doors.FirstOrDefault(f => f.Name == _oneLeaveDoorName);
+                if (_oneLeaveDoor == null) doorsToLoadList.Add(_config.OneLeaveDoorFamilyPath);
 
-            if (ErrorMessage != "") throw new Exception(ErrorMessage);
+                _twoLeaveDoor = doors.FirstOrDefault(f => f.Name == _twoLeaveDoorName);
+                if (_twoLeaveDoor == null) doorsToLoadList.Add(_config.TwoLeaveDoorFamilyPath);
 
+                LoadFamilies(doorsToLoadList);
+            }
+            catch { }
+        }
+        private void LoadFamilies(List<string> doorsToLoadList)
+        {
+            if (doorsToLoadList.Count == 0) return;
+
+            string familyNames = string.Empty;
+            foreach (var path in doorsToLoadList)
+            {
+                familyNames += $"{Path.GetFileNameWithoutExtension(path)}\n";
+            }
+
+            try
+            {
+                if (NewDialogWindow($"\nВ документе на найдены семейства: {familyNames}") == TaskDialogResult.Yes)
+                    _loadFamilyCommand_eventHandler.Raise(_doc, doorsToLoadList);
+                else FormCanBeShowed = false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Не удалось загрузить семейства {familyNames}\n{ex.Message}");
+            }
+        }
+        private TaskDialogResult NewDialogWindow(string ErrorMessage)
+        {
+            TaskDialog Dialog = new TaskDialog("Внимание");
+            Dialog.MainInstruction = ErrorMessage;
+
+            Dialog.MainInstruction += "\nЗагрузить?";
+            Dialog.CommonButtons = TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No;
+            Dialog.DefaultButton = TaskDialogResult.Yes;
+
+            return Dialog.Show();
         }
         private void InitEvents()
         {
@@ -293,13 +332,13 @@ namespace DOOR_TYPE_CREATOR
 
         private void OneDoorLeave_radioButton_changed(object sender, EventArgs e)
         {
-            if (oneDoorLeave_radioButton.Checked) 
-            { 
+            if (oneDoorLeave_radioButton.Checked)
+            {
                 LeftDoorLeave_label.Text = "Полотно";
                 _define_FirstDoorLeave_comboBox.UpdateComboboxDataSourse(_minOneDoorLeaveLength);
             }
-            if (!oneDoorLeave_radioButton.Checked) 
-            { 
+            if (!oneDoorLeave_radioButton.Checked)
+            {
                 LeftDoorLeave_label.Text = "Левое полотно";
                 _define_FirstDoorLeave_comboBox.UpdateComboboxDataSourse(_minDoorLeaveLength);
             }
@@ -308,6 +347,7 @@ namespace DOOR_TYPE_CREATOR
             UpdateDoorFields();
             UpdatePropertyGrid();
         }
+
 
         private void DoorLeaveLength_changed(object sender, EventArgs e)
         {
@@ -496,7 +536,6 @@ namespace DOOR_TYPE_CREATOR
             else
             {
                 _doors[_doorTypeCmBoxSelectedIndex].SetFamily(_oneLeaveDoor);
-
                 _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Length(0);
                 _doors[_doorTypeCmBoxSelectedIndex].SetLeave2Hight(0);
 

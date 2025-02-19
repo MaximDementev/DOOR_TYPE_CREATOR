@@ -12,7 +12,7 @@ namespace DOOR_TYPE_CREATOR
         private Config _config;
         private Family _family;
         private DoorType DoorType { get; set; } = DoorType.STEEL;
-        public static int _doorFrameLength;
+        public int _doorFrameLength;
         private string _transomType;
         #endregion
 
@@ -147,7 +147,13 @@ namespace DOOR_TYPE_CREATOR
         [Category("5) Дополнительные размеры")]
         [DisplayName("Толщина рамы")]
         [Description("Толщина рамы зависит от материала двери")]
-        public int DoorFrameLength { get; private set; } = _doorFrameLength;
+        [ReadOnly(true)]
+        public int DoorFrameLength
+        {
+            get
+            { return _doorFrameLength; }
+            set { _doorFrameLength = value; }
+        }
 
         [Category("5) Дополнительные размеры")]
         [DisplayName("Ширина монтажного зазора")]
@@ -163,7 +169,7 @@ namespace DOOR_TYPE_CREATOR
         #endregion
 
         #region Constructor
-        public void IDoor(Config config)
+        public Alum_FireResistDoor_Individual(Config config)
         {
             _config = config;
             InitPrivateFields();
